@@ -18,7 +18,7 @@ from pathlib import Path
 # PokeAPI/pokeapi master（data/v2/csv 来源）
 POKEAPI_SHA = "de6760be38b60a3024f1d9054330ff265f0dc619"
 # PokeAPI/sprites master（official-artwork 来源）
-SPRITES_SHA = "a13b1f4ccd77f35fd1370d2db5f0051221e9683f"
+SPRITES_SHA = "97d1af6e69e0ca7b988526c1722d4e7f63ab5790"
 
 REPO_POKEAPI = "PokeAPI/pokeapi"
 REPO_SPRITES = "PokeAPI/sprites"
