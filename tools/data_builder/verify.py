@@ -98,6 +98,34 @@ def main(argv: list[str] | None = None) -> int:
     c.check("§8.1 默认形态 thumb_asset 无漏回填", broken_thumb == 0,
             f"异常 {broken_thumb} 个")
 
+    # 保持外观与 variety 两层身份独立。每组可唯一选中，默认图与原图一致。
+    invalid = q(
+        "SELECT a.form_id FROM form_appearances a LEFT JOIN forms f ON f.id=a.form_id "
+        "LEFT JOIN types t ON a.type_id=t.id GROUP BY a.form_id "
+        "HAVING COUNT(*) < 2 OR COUNT(DISTINCT a.name_zh) <> COUNT(*) "
+        "OR SUM(a.is_default) <> 1 OR COUNT(t.id) <> COUNT(a.type_id) "
+        "OR COUNT(f.id) <> COUNT(*) OR MIN(LENGTH(a.name_zh)) = 0 "
+        "OR SUM(a.is_default AND a.artwork_asset <> f.artwork_asset) > 0"
+    ).fetchall()
+    c.check("§8.15 外观归属、名称、属性与默认图", not invalid, str([r[0] for r in invalid]))
+    duplicate_labels = q(
+        "SELECT species_id, form_name_zh FROM forms GROUP BY species_id, form_name_zh "
+        "HAVING COUNT(*) > 1").fetchall()
+    c.check("§8.15 同物种形态中文标签不重名", not duplicate_labels,
+            str([tuple(r) for r in duplicate_labels]))
+    assets = [cfg.REPO_ROOT / r[0] for r in q("SELECT DISTINCT artwork_asset FROM form_appearances")]
+    missing = [p.name for p in assets if not p.is_file() or not p.stat().st_size]
+    c.check("§8.15 所有外观有本地立绘", not missing, f"{len(assets)} 张，缺图 {missing}")
+    counts = dict(q("SELECT form_id, COUNT(*) FROM form_appearances GROUP BY form_id"))
+    expected = {201: 28, 421: 2, 493: 18, 666: 20, 716: 2, 773: 18, 869: 63, 10235: 3}
+    c.check("§8.15 多外观集合完整", len(counts) >= 121 and expected.items() <= counts.items(),
+            f"{len(counts)} 组")
+    for form_id in (493, 773):
+        types = {r[0] for r in q(
+            "SELECT type_id FROM form_appearances WHERE form_id=? AND type_id IS NOT NULL "
+            "UNION SELECT type_id FROM form_types WHERE form_id=?", (form_id, form_id))}
+        c.check(f"§8.15 #{form_id} 的十八种单属性", types == set(range(1, 19)))
+
     # ---- 2. 每 species ≥1 条 zh_hans flavor（species 级 ∪ 地区形态级）或已记录到 meta ----
     no_zh_flavor = [r[0] for r in q(
         "SELECT s.id FROM species s WHERE NOT EXISTS "

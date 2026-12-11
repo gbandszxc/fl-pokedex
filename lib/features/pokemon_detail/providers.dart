@@ -55,6 +55,12 @@ final selectedFormIdProvider = StateProvider.autoDispose.family<int?, int>(
   (ref, speciesId) => null,
 );
 
+/// 外观只影响立绘和属性徽章。切换时保留当前形态的招式、进化和资料。
+final selectedAppearanceProvider =
+    StateProvider.autoDispose.family<FormAppearance?, FormSummary>(
+  (ref, form) => form.appearances.where((a) => a.isDefault).firstOrNull,
+);
+
 /// 形态级详情：种族值 / 特性按形态惰性取回；属性、立绘与身高体重直接
 /// 取自 [FormSummary]（C2 起它携带这三样）。
 ///

@@ -29,6 +29,7 @@ import requests
 from PIL import Image
 
 import config as cfg
+from appearances import sprite_source
 
 MAX_WORKERS = 12          # 契约要求并发 ≥8
 RETRIES = 4
@@ -49,13 +50,14 @@ def _session() -> requests.Session:
     return _local.session
 
 
-def download_png(image_id: int, force: bool) -> Path | None:
-    """下载 {image_id}.png 到 .cache/sprites（raw 失败走 jsdelivr），404 返回 None。"""
+def download_png(image_id: int | str, force: bool) -> Path | None:
+    """下载本地文件名对应的上游图，404 返回 None。"""
     dest = cfg.CACHE_SPRITES_DIR / f"{image_id}.png"
     if dest.exists() and dest.stat().st_size > 0 and not force:
         return dest
-    urls = (cfg.sprites_raw_url(cfg.SPRITES_SHA, image_id),
-            cfg.sprites_jsdelivr_url(cfg.SPRITES_SHA, image_id))
+    source = sprite_source(str(image_id))
+    urls = (cfg.sprites_raw_url(cfg.SPRITES_SHA, source),
+            cfg.sprites_jsdelivr_url(cfg.SPRITES_SHA, source))
     for url in urls:
         for attempt in range(1, RETRIES + 1):
             try:
@@ -81,6 +83,18 @@ def resize_to(img: Image.Image, max_side: int) -> Image.Image:
         scale = max_side / side
         img = img.resize((max(1, round(w * scale)), max(1, round(h * scale))), Image.LANCZOS)
     return img
+
+
+def process_appearance(stem: str, force: bool) -> int:
+    """外观必须有独立文件，不允许用默认图静默补缺。"""
+    path = cfg.ASSETS_FULL_DIR / f"{stem}.webp"
+    if force or not path.exists() or not path.stat().st_size:
+        source = download_png(stem, force)
+        if source is None:
+            raise RuntimeError(f"未能下载外观图 {sprite_source(stem)}")
+        with Image.open(source) as image:
+            resize_to(image, FULL_SIZE).save(path, "WEBP", quality=FULL_QUALITY, method=4)
+    return path.stat().st_size
 
 
 def process_form(form_id: int, species_id: int, is_default: int, force: bool) -> dict:
@@ -141,6 +155,12 @@ def main(argv: list[str] | None = None) -> int:
 
         missing = sorted(r["form_id"] for r in results if r["missing"])
         total_bytes = sum(r.get("bytes", 0) for r in results)
+        stems = [Path(row[0]).stem for row in conn.execute(
+            "SELECT DISTINCT artwork_asset FROM form_appearances "
+            "WHERE artwork_asset LIKE '%-%.webp' ORDER BY artwork_asset")]
+        print(f"[images] 处理 {len(stems)} 张独立外观图")
+        with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
+            total_bytes += sum(pool.map(process_appearance, stems, [force] * len(stems)))
 
         # 回填 forms.artwork_asset / thumb_asset（正向斜杠，契约 §3）
         updates = []

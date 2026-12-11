@@ -47,12 +47,12 @@ void main() {
         'CREATE TABLE meta(key TEXT PRIMARY KEY, value TEXT NOT NULL)',
       );
       await oldDb.customStatement(
-        "INSERT INTO meta (key, value) VALUES ('schema_version', '5')",
+        "INSERT INTO meta (key, value) VALUES ('schema_version', '6')",
       );
     } finally {
       await oldDb.close();
     }
-    expect(await PokedexDatabase.storedSchemaVersion(pokedexFile), 5);
+    expect(await PokedexDatabase.storedSchemaVersion(pokedexFile), 6);
     final userFile = File('${directory.path}/user.db');
     await userFile.writeAsBytes(const [2, 5, 9]);
 
@@ -73,7 +73,8 @@ void main() {
       expect(display.entryForDisplay()?.text, startsWith(textStart));
       expect(flavorFallbackLanguageLabel(display), isNull);
     }
-    expect(await db.metaDao.getMetaValue('schema_version'), '6');
+    expect(await db.metaDao.getMetaValue('schema_version'), '7');
+    expect((await repository.getForms(421)).single.appearances, hasLength(2));
     expect(await userFile.readAsBytes(), const [2, 5, 9]);
   });
 }

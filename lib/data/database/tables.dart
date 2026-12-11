@@ -235,6 +235,26 @@ class Forms extends Table {
   TextColumn get thumbAsset => text().nullable().named('thumb_asset')();
 }
 
+/// 同一形态下的外观。type_id 仅在替换原属性时填写。
+@DataClassName('FormAppearanceRow')
+class FormAppearances extends Table {
+  @override
+  String get tableName => 'form_appearances';
+
+  IntColumn get formId => integer().named('form_id')();
+  TextColumn get identifier => text().named('identifier')();
+  TextColumn get nameZh => text().named('name_zh')();
+  TextColumn get nameEn => text().named('name_en')();
+  BoolColumn get isDefault => boolean().named('is_default')();
+  IntColumn get sortOrder => integer().named('sort_order')();
+  TextColumn get artworkAsset => text().named('artwork_asset')();
+  IntColumn get typeId => integer().nullable().named('type_id')();
+  TextColumn get noteZh => text().nullable().named('note_zh')();
+
+  @override
+  Set<Column> get primaryKey => {formId, identifier};
+}
+
 /// form_types(form_id, slot, type_id, PRIMARY KEY(form_id, slot))
 @DataClassName('FormTypesRow')
 class FormTypes extends Table {

@@ -1,0 +1,131 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:fl_pokedex/app/theme/theme.dart';
+import 'package:fl_pokedex/core/di.dart';
+import 'package:fl_pokedex/data/database/pokedex_database.dart';
+import 'package:fl_pokedex/data/repository/pokedex_repository_impl.dart';
+import 'package:fl_pokedex/features/pokemon_detail/pokemon_detail_page.dart';
+
+import '../../helpers/sqlite_loader.dart';
+import 'fake_repositories.dart';
+
+void main() {
+  loadSqliteForHostTests();
+
+  Future<void> open(WidgetTester tester, int id, Size size) async {
+    final db = PokedexDatabase(
+      PokedexDatabase.readOnlyExecutor(File('assets/database/pokedex.db')),
+    );
+    addTearDown(db.close);
+    final favorites = FakeFavoritesRepository();
+    addTearDown(favorites.dispose);
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        pokedexRepositoryProvider.overrideWithValue(PokedexRepositoryImpl(
+          db,
+          loadManifestJson: () async => {},
+        )),
+        favoritesRepositoryProvider.overrideWithValue(favorites),
+      ],
+      child: MaterialApp(
+        theme: buildLightTheme(),
+        home: PokemonDetailPage(speciesId: id),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  }
+
+  Finder artwork(String stem) =>
+      find.byKey(ValueKey<String?>('assets/pokemon/full/$stem.webp'));
+
+  Future<void> choose(WidgetTester tester, String label) async {
+    await tester.ensureVisible(find.text(label));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(label));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  }
+
+  testWidgets('窄屏樱花儿立绘和提示双向切换，不改变草属性', (tester) async {
+    await open(tester, 421, const Size(320, 568));
+    expect(artwork('421'), findsOneWidget);
+    await choose(tester, '晴天形态');
+    expect(artwork('421-sunshine'), findsOneWidget);
+    expect(find.textContaining('花瓣展开'), findsOneWidget);
+    expect(
+        find.byKey(const ValueKey('detail_header_type_grass')), findsOneWidget);
+    await choose(tester, '阴天形态');
+    expect(artwork('421'), findsOneWidget);
+    expect(find.textContaining('花瓣合拢'), findsOneWidget);
+  });
+
+  testWidgets('宽屏哲尔尼亚斯默认放松，可切换活跃模式', (tester) async {
+    await open(tester, 716, const Size(1440, 900));
+    expect(artwork('716'), findsOneWidget);
+    await choose(tester, '活跃模式');
+    expect(artwork('716-active'), findsOneWidget);
+  });
+
+  testWidgets('未知图腾收在同一入口，符号可选，关闭面板保持选择', (tester) async {
+    await open(tester, 201, const Size(360, 640));
+    expect(find.text('F'), findsOneWidget);
+    expect(find.text('A'), findsNothing);
+    await choose(tester, '28 种外观');
+    expect(find.text('A'), findsOneWidget);
+    expect(find.text('!'), findsOneWidget);
+    expect(find.text('?').hitTestable(), findsOneWidget);
+    await choose(tester, '?');
+    expect(artwork('201-question'), findsOneWidget);
+    await choose(tester, '28 种外观');
+    await tester.tap(find.byType(CloseButton));
+    await tester.pumpAndSettle();
+    expect(artwork('201-question'), findsOneWidget);
+  });
+
+  testWidgets('霜奶仙能选择最后一个组合，超极巨化仍独立切换', (tester) async {
+    await open(tester, 869, const Size(360, 720));
+    await choose(tester, '63 种外观');
+    await choose(tester, '三色综合\n蝴蝶结糖饰');
+    expect(artwork('869-rainbow-swirl-ribbon-sweet'), findsOneWidget);
+    await choose(tester, '63 种外观');
+    expect(find.text('三色综合\n蝴蝶结糖饰').hitTestable(), findsOneWidget);
+    await tester.tap(find.byType(CloseButton));
+    await tester.pumpAndSettle();
+    await choose(tester, '超极巨化');
+    expect(artwork('10223'), findsOneWidget);
+    expect(find.text('63 种外观'), findsNothing);
+  });
+
+  testWidgets('性别图切换不替换独立形态，切至超极巨化后隐藏性别入口', (tester) async {
+    await open(tester, 25, const Size(320, 568));
+    await choose(tester, '雌性');
+    expect(artwork('25-female'), findsOneWidget);
+    await choose(tester, '雄性');
+    expect(artwork('25-male'), findsOneWidget);
+    await choose(tester, '原画');
+    expect(artwork('25'), findsOneWidget);
+    await choose(tester, '超极巨化');
+    expect(artwork('10199'), findsOneWidget);
+    expect(find.text('雌性'), findsNothing);
+  });
+
+  testWidgets('阿尔宙斯切换单属性，立绘和徽章同步', (tester) async {
+    await open(tester, 493, const Size(960, 800));
+    await choose(tester, '18 种外观');
+    await choose(tester, '火属性');
+    expect(artwork('493-fire'), findsOneWidget);
+    expect(
+        find.byKey(const ValueKey('detail_header_type_fire')), findsOneWidget);
+    expect(
+        find.byKey(const ValueKey('detail_header_type_normal')), findsNothing);
+  });
+}

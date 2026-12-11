@@ -9,6 +9,7 @@
 assets/database/pokedex.db      # SQLite，见下方 DDL
 assets/database/manifest.json
 assets/pokemon/full/{pokemon_id}.webp    # 立绘，最长边 400px，q76
+assets/pokemon/full/{pokemon_id}-{identifier}.webp  # 外观图，规格同上
 assets/pokemon/thumb/{pokemon_id}.webp   # 缩略图，最长边 192px，q72（仅 is_default 形态）
 ```
 
@@ -16,7 +17,7 @@ manifest.json：
 
 ```json
 {
-  "schemaVersion": 6,
+  "schemaVersion": 7,
   "dataVersion": "pokeapi@<short-sha>",
   "pokemonCount": 1025,
   "formCount": 0,
@@ -38,6 +39,7 @@ manifest.json：
 
 - `species.id` = PokeAPI `pokemon_species.csv` id（1..1025）；`national_dex` 同 id。
 - `forms.id` = PokeAPI `pokemon.csv`（variety）id（默认形态 id 与 species id 相同；特殊形态 ≥10001）。
+- `form_appearances` 以 `(form_id, identifier)` 为键。上游 `pokemon_forms.id` 仅用于关联名称和属性覆盖，不能用作 `forms.id`（例如晴天形态的 10038 是另一张表中超级耿鬼的编号）。
 - `types/abilities/moves/versions/pokedexes/evolution_chains` 直接沿用 PokeAPI id。
 - 图片命名用 **forms.id**（即 variety id）。
 
@@ -105,6 +107,13 @@ CREATE TABLE forms(
   has_gender_difference INTEGER NOT NULL DEFAULT 0,
   artwork_asset TEXT, thumb_asset TEXT);   -- 形如 assets/pokemon/full/6.webp；缺失为 NULL
 CREATE INDEX idx_forms_species ON forms(species_id);
+
+CREATE TABLE form_appearances(
+  form_id INTEGER NOT NULL, identifier TEXT NOT NULL,
+  name_zh TEXT NOT NULL, name_en TEXT NOT NULL,
+  is_default INTEGER NOT NULL, sort_order INTEGER NOT NULL,
+  artwork_asset TEXT NOT NULL, type_id INTEGER, note_zh TEXT,
+  PRIMARY KEY(form_id, identifier));
 
 CREATE TABLE form_types(
   form_id INTEGER NOT NULL, slot INTEGER NOT NULL, type_id INTEGER NOT NULL,
@@ -233,6 +242,14 @@ identifier 后缀 → 官方中文：
 
 基格尔德的两个 10% 变体保留各自的 variety ID。中英文显示名分别追加对应的官方特性名，区分气场破坏与群聚变形；括号内容为图鉴标注。
 
+### 同一形态下的外观
+
+- 构建期将共享一个 variety 的可见外观导入 `form_appearances`。按 `pokemon_forms.form_order` 排序，默认项按 `is_default` 而非 id 相等判断。未知图腾的 201.png 是 F，默认选择 F，A 使用 HOME 图。霜奶仙按口味名和 `item_names.csv` 的糖饰名组合。
+- 绅士蛾保留进化前的蓑衣编号，粉蝶虫和粉蝶蛹记录未来花纹，三者自身没有对应外观变化。第四世代未使用的阿尔宙斯 ??? 属性不展示。
+- `type_id` 为空时沿用父形态的属性。阿尔宙斯、银伴战兽由 `pokemon_form_types.csv` 覆盖成独立单属性。计数、收藏与进化不因选择外观而变化。附加的 `note_zh` 为辨认提示，不参与游戏版本说明或朗读。
+- 性别差异已拆成独立形态的保留原数据。未拆分且只有一条 form 的普通形态及洗翠狃拉保留原画，另列成对的雄性和雌性图。
+- 达摩狒狒、超能妙喵、小陨星、玛机雅娜、颤弦蝾螈、武道熊师、米立龙的同名形态，在括号内附加对应的原形态名。小陨星默认的流星外壳也标注红色核心。
+
 ## 6. 图鉴说明（flavor_texts / form_flavor_texts）
 
 - 来源 `pokemon_species_flavor_text.csv`，只保留 language ∈ {zh_hans, zh_hant, en, ja} 四行/版本。
@@ -247,6 +264,7 @@ identifier 后缀 → 官方中文：
 - 处理：Pillow → RGBA、白底去除不需要（官方立绘本底透明）、最长边 400px(full)/192px(thumb)、WebP q76/q72。
 - 404 清单写入 manifest.missingArtwork，UI 回退该 species 默认形态图。
 - thumbs 只为 is_default 形态生成；特殊形态仅 full。
+- 外观资源取锁定 sprites 仓库的 `other/official-artwork`，未知图腾 A 与补充的雌雄对照取 `other/home`，火稚鸡的雌雄差异使用 `back` 背面图。来悲茶与怖思壶的真品和赝品正面图相同，复用原图并提示底部印记。需要独立图片的外观下载失败时构建失败。
 - 断言：1025 只默认形态中缺图数量 < 10，否则构建失败。
 
 ## 8. 构建校验（verify.py 必须全绿才允许输出到 assets/）
@@ -265,5 +283,6 @@ identifier 后缀 → 官方中文：
 12. 检索增强：`species_aliases` ≥ 300 条、外键无悬空且含典型旧译；`species_tags` 各标签计数准确（`fossil=25` / `paradox=22` / `starter=81` / `pseudo_legendary=30` / `baby=19` / `ultra_beast=11` 等）；`species_pinyin` 覆盖全部 1025 只且非空。
 13. 形态级进化（§8.6b / §8.9）：`evolution_edges.to_form_id` 与 `from_form_id`（非空时）全部可解析到 `forms.id`；魔尼尼/呆呆兽/喵喵/大葱鸭形态分支及 `region` 字段完整；`forms.id=10247`（白条纹的样子）/`10151`（我行我素）译名准确。
 14. 基格尔德两个 10% 变体的中英文显示名均带上各自的特性名，且与特性表对应。
+15. 校验外观归属、唯一默认项、图片、名称、关键外观组数量及阿尔宙斯和银伴战兽各自的 18 种单属性。
 
 输出结束时打印：各表行数、db 文件大小、图片数量与总体积。

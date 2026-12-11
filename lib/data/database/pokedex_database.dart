@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:collection/collection.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 
@@ -35,6 +36,7 @@ part 'pokedex_database.g.dart';
     Moves,
     Species,
     Forms,
+    FormAppearances,
     FormTypes,
     FormStats,
     FormAbilities,
@@ -243,9 +245,13 @@ class PokedexDao extends DatabaseAccessor<PokedexDatabase>
     };
 
     final formRows = await customSelect(
-      'SELECT species_id, form_name_zh, form_name_en '
-      'FROM forms WHERE is_default = 0 ORDER BY species_id ASC, form_order ASC',
-      readsFrom: {attachedDatabase.forms},
+      'SELECT species_id, form_name_zh, form_name_en, form_order '
+      'FROM forms WHERE is_default = 0 '
+      'UNION ALL '
+      'SELECT f.species_id, a.name_zh, a.name_en, a.sort_order FROM form_appearances a '
+      'JOIN forms f ON f.id = a.form_id '
+      "WHERE a.identifier <> 'artwork' ORDER BY species_id, form_order",
+      readsFrom: {attachedDatabase.forms, attachedDatabase.formAppearances},
     ).get();
     final altFormsBySpecies = <int, List<SearchFormEntry>>{};
     for (final row in formRows) {
@@ -330,6 +336,7 @@ class PokedexDao extends DatabaseAccessor<PokedexDatabase>
         readsFrom: {
           attachedDatabase.species,
           attachedDatabase.forms,
+          attachedDatabase.formAppearances,
           attachedDatabase.formTypes,
           attachedDatabase.types,
           attachedDatabase.speciesDexNumbers,
@@ -357,6 +364,7 @@ class PokedexDao extends DatabaseAccessor<PokedexDatabase>
         readsFrom: {
           attachedDatabase.species,
           attachedDatabase.forms,
+          attachedDatabase.formAppearances,
           attachedDatabase.formTypes,
           attachedDatabase.types,
           attachedDatabase.speciesDexNumbers,
@@ -465,6 +473,7 @@ class PokedexDao extends DatabaseAccessor<PokedexDatabase>
         readsFrom: {
           attachedDatabase.species,
           attachedDatabase.forms,
+          attachedDatabase.formAppearances,
           attachedDatabase.formTypes,
           attachedDatabase.types,
           attachedDatabase.speciesDexNumbers,
@@ -488,6 +497,7 @@ class PokedexDao extends DatabaseAccessor<PokedexDatabase>
       readsFrom: {
         attachedDatabase.species,
         attachedDatabase.forms,
+        attachedDatabase.formAppearances,
         attachedDatabase.formTypes,
         attachedDatabase.types,
         attachedDatabase.speciesDexNumbers,
@@ -503,42 +513,59 @@ class PokedexDao extends DatabaseAccessor<PokedexDatabase>
       'SELECT f.id AS form_id, f.species_id, f.form_identifier, '
       '       f.form_name_zh, f.form_name_en, f.is_default, f.is_mega, '
       '       f.is_gmax, f.is_regional, f.artwork_asset, f.height, f.weight, '
+      '       a.identifier AS appearance, a.name_zh, a.note_zh, '
+      '       a.is_default AS default_appearance, a.artwork_asset AS picture, '
+      '       atype.identifier AS type_override, '
       '       (SELECT GROUP_CONCAT(x.identifier, \',\') FROM ('
       '          SELECT t.identifier FROM form_types ft '
       '          JOIN types t ON t.id = ft.type_id '
       '          WHERE ft.form_id = f.id ORDER BY ft.slot ASC) AS x'
       '       ) AS type_ids_csv '
-      'FROM forms f WHERE f.species_id = ? ORDER BY f.form_order ASC',
+      'FROM forms f LEFT JOIN form_appearances a ON a.form_id = f.id '
+      'LEFT JOIN types atype ON atype.id = a.type_id '
+      'WHERE f.species_id = ? ORDER BY f.form_order, f.id, a.sort_order',
       variables: [Variable.withInt(speciesId)],
       readsFrom: {
         attachedDatabase.forms,
+        attachedDatabase.formAppearances,
         attachedDatabase.formTypes,
         attachedDatabase.types,
       },
     ).get();
-    return rows
-        .map(
-          (row) {
-            final height = row.data['height'] as int?;
-            final weight = row.data['weight'] as int?;
-            return FormSummary(
-              formId: row.data['form_id'] as int,
-              speciesId: row.data['species_id'] as int,
-              formIdentifier: row.data['form_identifier'] as String?,
-              formNameZh: row.data['form_name_zh'] as String,
-              formNameEn: row.data['form_name_en'] as String,
-              isDefault: (row.data['is_default'] as int) != 0,
-              isMega: (row.data['is_mega'] as int) != 0,
-              isGmax: (row.data['is_gmax'] as int) != 0,
-              isRegional: (row.data['is_regional'] as int) != 0,
-              artworkAsset: row.data['artwork_asset'] as String?,
-              typeIds: _typeIdsFromCsv(row.data['type_ids_csv'] as String?),
-              heightM: height == null ? null : height / 10,
-              weightKg: weight == null ? null : weight / 10,
-            );
-          },
-        )
-        .toList(growable: false);
+    return rows.groupListsBy((r) => r.read<int>('form_id')).values.map(
+      (group) {
+        final row = group.first;
+        final height = row.data['height'] as int?;
+        final weight = row.data['weight'] as int?;
+        return FormSummary(
+          formId: row.data['form_id'] as int,
+          speciesId: row.data['species_id'] as int,
+          formIdentifier: row.data['form_identifier'] as String?,
+          formNameZh: row.data['form_name_zh'] as String,
+          formNameEn: row.data['form_name_en'] as String,
+          isDefault: (row.data['is_default'] as int) != 0,
+          isMega: (row.data['is_mega'] as int) != 0,
+          isGmax: (row.data['is_gmax'] as int) != 0,
+          isRegional: (row.data['is_regional'] as int) != 0,
+          artworkAsset: row.data['artwork_asset'] as String?,
+          appearances: [
+            for (final r in group)
+              if (r.data['appearance'] != null)
+                (
+                  identifier: r.read<String>('appearance'),
+                  nameZh: r.read<String>('name_zh'),
+                  artworkAsset: r.read<String>('picture'),
+                  isDefault: r.read<int>('default_appearance') != 0,
+                  typeId: r.data['type_override'] as String?,
+                  noteZh: r.data['note_zh'] as String?,
+                ),
+          ],
+          typeIds: _typeIdsFromCsv(row.data['type_ids_csv'] as String?),
+          heightM: height == null ? null : height / 10,
+          weightKg: weight == null ? null : weight / 10,
+        );
+      },
+    ).toList(growable: false);
   }
 
   /// 六项种族值（数据契约保证每形态 6 行齐全）。
@@ -750,28 +777,9 @@ class PokedexDao extends DatabaseAccessor<PokedexDatabase>
     }
 
     if (f.typeIds.isNotEmpty) {
-      final placeholders = _placeholders(f.typeIds.length);
-      switch (f.typeMatchMode) {
-        case TypeMatchMode.any:
-          conditions.add(
-            'EXISTS (SELECT 1 FROM forms fm '
-            'JOIN form_types ft ON ft.form_id = fm.id '
-            'JOIN types t ON t.id = ft.type_id '
-            'WHERE fm.species_id = s.id AND t.identifier IN ($placeholders))',
-          );
-          variables.addAll(f.typeIds.map(Variable.withString));
-        case TypeMatchMode.all:
-          conditions.add(
-            'EXISTS (SELECT 1 FROM forms fm '
-            'WHERE fm.species_id = s.id AND ('
-            'SELECT COUNT(DISTINCT ft.type_id) FROM form_types ft '
-            'JOIN types t ON t.id = ft.type_id '
-            'WHERE ft.form_id = fm.id AND t.identifier IN ($placeholders)) = ?)',
-          );
-          variables
-            ..addAll(f.typeIds.map(Variable.withString))
-            ..add(Variable.withInt(f.typeIds.length));
-      }
+      final (matches, args) = _matchingTypeForms(f);
+      conditions.add('s.id IN (SELECT species_id FROM ($matches))');
+      variables.addAll(args);
     }
 
     if (f.pokedexIds.isNotEmpty) {
@@ -814,6 +822,30 @@ class PokedexDao extends DatabaseAccessor<PokedexDatabase>
     );
   }
 
+  /// 计数、筛选和命中提示共用同一组候选。外观覆盖的是整个单属性，
+  /// 因此不能在 all 模式下与基础属性或另一外观拼成双属性。
+  (String, List<Variable>) _matchingTypeForms(FilterState f) {
+    final slots = _placeholders(f.typeIds.length);
+    final args = f.typeIds.map(Variable.withString).toList();
+    const base = 'SELECT fm.species_id, fm.form_name_zh, fm.form_order '
+        'FROM forms fm JOIN form_types ft ON ft.form_id = fm.id '
+        'JOIN types t ON t.id = ft.type_id ';
+    final forms = '${base}WHERE t.identifier IN ($slots) GROUP BY fm.id';
+    if (f.typeMatchMode == TypeMatchMode.all && f.typeIds.length > 1) {
+      return (
+        '$forms HAVING COUNT(DISTINCT ft.type_id) = ?',
+        [...args, Variable.withInt(f.typeIds.length)],
+      );
+    }
+    return (
+      '$forms UNION ALL '
+          'SELECT fm.species_id, a.name_zh, a.sort_order '
+          'FROM form_appearances a JOIN forms fm ON fm.id = a.form_id '
+          'JOIN types t ON t.id = a.type_id WHERE t.identifier IN ($slots)',
+      [...args, ...args],
+    );
+  }
+
   /// 当属性筛选命中了「默认形态不含所选属性、但特殊形态命中」的宝可梦时，
   /// 在尚无 matchHint 时补上「形态：…」轻提示。
   Future<List<PokemonSummary>> _attachAltFormTypeHints(
@@ -833,33 +865,15 @@ class PokedexDao extends DatabaseAccessor<PokedexDatabase>
     ];
     if (needIds.isEmpty) return items;
 
-    final typePlaceholders = _placeholders(f.typeIds.length);
-    final variables = <Variable>[
-      ...f.typeIds.map(Variable.withString),
-      if (f.typeMatchMode == TypeMatchMode.all)
-        Variable.withInt(f.typeIds.length),
-    ];
-    final sql = switch (f.typeMatchMode) {
-      TypeMatchMode.any =>
-        'SELECT fm.species_id, fm.form_name_zh FROM forms fm '
-            'WHERE fm.species_id IN (${needIds.join(', ')}) AND fm.is_default = 0 '
-            'AND EXISTS (SELECT 1 FROM form_types ft '
-            'JOIN types t ON t.id = ft.type_id '
-            'WHERE ft.form_id = fm.id AND t.identifier IN ($typePlaceholders)) '
-            'ORDER BY fm.species_id ASC, fm.form_order ASC',
-      TypeMatchMode.all =>
-        'SELECT fm.species_id, fm.form_name_zh FROM forms fm '
-            'WHERE fm.species_id IN (${needIds.join(', ')}) AND fm.is_default = 0 '
-            'AND (SELECT COUNT(DISTINCT ft.type_id) FROM form_types ft '
-            'JOIN types t ON t.id = ft.type_id '
-            'WHERE ft.form_id = fm.id AND t.identifier IN ($typePlaceholders)) = ? '
-            'ORDER BY fm.species_id ASC, fm.form_order ASC',
-    };
+    final (matches, variables) = _matchingTypeForms(f);
     final rows = await customSelect(
-      sql,
+      'SELECT species_id, form_name_zh FROM ($matches) '
+      'WHERE species_id IN (${needIds.join(', ')}) '
+      'ORDER BY species_id, form_order',
       variables: variables,
       readsFrom: {
         attachedDatabase.forms,
+        attachedDatabase.formAppearances,
         attachedDatabase.formTypes,
         attachedDatabase.types,
       },

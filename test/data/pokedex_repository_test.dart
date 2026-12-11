@@ -36,6 +36,66 @@ void main() {
 
   tearDown(() => db.close());
 
+  group('同一形态下的外观', () {
+    test('外观名可中英文搜索，共用父形态数据且每种只返回一次', () async {
+      final cherrim = (await repo.getForms(421)).single;
+      expect(cherrim.formId, 421);
+      expect(cherrim.appearances.map((a) => a.nameZh), ['阴天形态', '晴天形态']);
+      expect(cherrim.appearances.last.artworkAsset,
+          'assets/pokemon/full/421-sunshine.webp');
+      for (final name in ['晴天形态', 'Sunshine Form']) {
+        final matches = await repo.queryPokemon(
+          FilterState(query: name),
+          limit: 30,
+          offset: 0,
+        );
+        expect(matches.singleWhere((m) => m.speciesId == 421).matchHint,
+            '形态：晴天形态');
+      }
+      expect(await repo.countPokemon(const FilterState()), 1025);
+      final unown = (await repo.getForms(201)).single.appearances;
+      expect(unown.map((a) => a.nameZh).join(), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ!?');
+      expect(unown.singleWhere((a) => a.isDefault).nameZh, 'F');
+      expect(unown.map((a) => a.artworkAsset).toSet(), hasLength(28));
+      final sneasel = await repo.getForms(215);
+      for (final form in sneasel) {
+        expect(form.appearances.map((a) => a.nameZh), ['原画', '雄性', '雌性']);
+      }
+    });
+
+    test('属性外观参与计数和筛选，all 不拼接两个外观', () async {
+      for (final id in [493, 773]) {
+        final form = (await repo.getForms(id)).single;
+        expect(form.appearances, hasLength(18));
+        final fire = form.appearances.singleWhere((a) => a.typeId == 'fire');
+        final filter = FilterState(
+          dexMin: id,
+          dexMax: id,
+          typeIds: const {'fire'},
+          typeMatchMode: TypeMatchMode.all,
+        );
+        expect(await repo.countPokemon(filter), 1);
+        final hits = await repo.queryPokemon(filter, limit: 2, offset: 0);
+        expect(hits.single.matchHint, '形态：${fire.nameZh}');
+        expect(
+            await repo
+                .countPokemon(filter.copyWith(typeIds: {'fire', 'water'})),
+            0);
+        expect(
+            await repo
+                .countPokemon(filter.copyWith(typeIds: {'fire', 'normal'})),
+            0);
+        expect(
+          await repo.countPokemon(filter.copyWith(
+            typeIds: {'fire', 'water'},
+            typeMatchMode: TypeMatchMode.any,
+          )),
+          1,
+        );
+      }
+    });
+  });
+
   group('queryPokemon 搜索（§7 WHERE 语义）', () {
     Future<List<int>> searchIds(String query) async {
       final items = await repo.queryPokemon(
@@ -678,7 +738,7 @@ void main() {
   test('getManifest 解析成功且 pokemonCount=1025', () async {
     final manifest = await repo.getManifest();
     expect(manifest, isA<DataManifest>());
-    expect(manifest.schemaVersion, 6);
+    expect(manifest.schemaVersion, 7);
     expect(manifest.pokemonCount, 1025);
     expect(manifest.learnsetVersionGroups, contains('sword-shield'));
     expect(manifest.upstreamRevision, contains('pokeapi'));

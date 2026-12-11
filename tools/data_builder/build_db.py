@@ -23,6 +23,7 @@ from itertools import islice, product
 from pathlib import Path
 
 import config as cfg
+from appearances import build_appearances
 
 # ---------------------------------------------------------------------------
 # DDL：与 docs/data-contract.md §3 逐字一致
@@ -84,6 +85,13 @@ CREATE TABLE forms(
   has_gender_difference INTEGER NOT NULL DEFAULT 0,
   artwork_asset TEXT, thumb_asset TEXT);   -- 形如 assets/pokemon/full/6.webp；缺失为 NULL
 CREATE INDEX idx_forms_species ON forms(species_id);
+
+CREATE TABLE form_appearances(
+  form_id INTEGER NOT NULL, identifier TEXT NOT NULL,
+  name_zh TEXT NOT NULL, name_en TEXT NOT NULL,
+  is_default INTEGER NOT NULL, sort_order INTEGER NOT NULL,
+  artwork_asset TEXT NOT NULL, type_id INTEGER, note_zh TEXT,
+  PRIMARY KEY(form_id, identifier));
 
 CREATE TABLE form_types(
   form_id INTEGER NOT NULL, slot INTEGER NOT NULL, type_id INTEGER NOT NULL,
@@ -185,7 +193,7 @@ CREATE TABLE species_pinyin(
 
 TABLE_ORDER = [
     "meta", "generations", "types", "abilities", "moves", "species", "forms",
-    "form_types", "form_stats", "form_abilities", "pokemon_form_moves",
+    "form_appearances", "form_types", "form_stats", "form_abilities", "pokemon_form_moves",
     "evolution_chains", "evolution_edges", "versions", "flavor_texts",
     "form_flavor_texts", "pokedexes", "species_dex_numbers",
     "species_aliases", "species_tags", "species_pinyin",
@@ -512,13 +520,11 @@ class Builder:
     def choose_form_row(rows: list[dict], variety_id: int) -> dict:
         """上游 28 个 variety 挂多个 pokemon_forms 行（unown/burmy/cherrim 等）。
 
-        每个 variety 取一行“代表 form”：优先 id 与 variety 相同者，
-        其次 is_default=1，再按 form_order 最小。
+        多外观取上游默认行。不能依赖 id 相等（716 对应活跃模式，
+        默认图实际为放松模式）。单行即使 is_default=0 也保留。
         """
-        for r in rows:
-            if int(r["id"]) == variety_id:
-                return r
         defaults = [r for r in rows if r["is_default"] == "1"]
+        assert len(defaults) <= 1, f"多个默认外观: {variety_id}"
         pool = defaults if defaults else rows
         return min(pool, key=lambda r: int(r["form_order"] or r["order"] or 0))
 
@@ -551,6 +557,10 @@ class Builder:
             elif lang == 9:
                 official_en.setdefault(fid, r["form_name"])
         official_zh = {**zh_hant, **zh_hans}  # 简中优先，繁中兜底
+        form_ids = {row["identifier"]: int(row["id"]) for row in chosen.values()}
+        self.rows["form_appearances"] = build_appearances(
+            self.read, form_rows, official_zh, official_en,
+        )
 
         # 这两个 10% 变体共享官方形态名，使用官方特性名区分图鉴条目。
         zygarde_10_abilities = {
@@ -584,6 +594,24 @@ class Builder:
                     else:
                         name_zh = name_en
                         self.missing["missing_form_name_zh"].append(vid)
+
+            # 部分独立 variety 的官译相同，括号内附上原形态名作为图鉴标注。
+            qualifier = None
+            if ident == "darmanitan-galar-zen":
+                qualifier = "darmanitan-galar-standard"
+            elif ident.startswith("minior-") and ident.endswith("-meteor"):
+                qualifier = ident.removesuffix("-meteor")
+                name_zh = official_zh[int(fmeta["id"])]
+                name_en = official_en[int(fmeta["id"])]
+            elif ident.endswith("-gmax") and sid in (849, 892):
+                qualifier = ident.removesuffix("-gmax")
+            elif ident.endswith("-mega") and (sid in (678, 978) or ident == "magearna-original-mega"):
+                qualifier = ident.removesuffix("-mega")
+            if qualifier:
+                base_id = form_ids[qualifier]
+                name_zh += f"（{official_zh[base_id]}）"
+                if sid not in (801, 978):  # 英文已区分 Original、Curly 等形态
+                    name_en += f" ({official_en[base_id]})"
 
             ability_identifier = zygarde_10_abilities.get(ident)
             if ability_identifier is not None:

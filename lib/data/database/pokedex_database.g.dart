@@ -4039,6 +4039,481 @@ class FormsCompanion extends UpdateCompanion<FormsRow> {
   }
 }
 
+class $FormAppearancesTable extends FormAppearances
+    with TableInfo<$FormAppearancesTable, FormAppearanceRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FormAppearancesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _formIdMeta = const VerificationMeta('formId');
+  @override
+  late final GeneratedColumn<int> formId = GeneratedColumn<int>(
+      'form_id', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _identifierMeta =
+      const VerificationMeta('identifier');
+  @override
+  late final GeneratedColumn<String> identifier = GeneratedColumn<String>(
+      'identifier', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _nameZhMeta = const VerificationMeta('nameZh');
+  @override
+  late final GeneratedColumn<String> nameZh = GeneratedColumn<String>(
+      'name_zh', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _nameEnMeta = const VerificationMeta('nameEn');
+  @override
+  late final GeneratedColumn<String> nameEn = GeneratedColumn<String>(
+      'name_en', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _isDefaultMeta =
+      const VerificationMeta('isDefault');
+  @override
+  late final GeneratedColumn<bool> isDefault = GeneratedColumn<bool>(
+      'is_default', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: true,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('CHECK ("is_default" IN (0, 1))'));
+  static const VerificationMeta _sortOrderMeta =
+      const VerificationMeta('sortOrder');
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+      'sort_order', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _artworkAssetMeta =
+      const VerificationMeta('artworkAsset');
+  @override
+  late final GeneratedColumn<String> artworkAsset = GeneratedColumn<String>(
+      'artwork_asset', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _typeIdMeta = const VerificationMeta('typeId');
+  @override
+  late final GeneratedColumn<int> typeId = GeneratedColumn<int>(
+      'type_id', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _noteZhMeta = const VerificationMeta('noteZh');
+  @override
+  late final GeneratedColumn<String> noteZh = GeneratedColumn<String>(
+      'note_zh', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  @override
+  List<GeneratedColumn> get $columns => [
+        formId,
+        identifier,
+        nameZh,
+        nameEn,
+        isDefault,
+        sortOrder,
+        artworkAsset,
+        typeId,
+        noteZh
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'form_appearances';
+  @override
+  VerificationContext validateIntegrity(Insertable<FormAppearanceRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('form_id')) {
+      context.handle(_formIdMeta,
+          formId.isAcceptableOrUnknown(data['form_id']!, _formIdMeta));
+    } else if (isInserting) {
+      context.missing(_formIdMeta);
+    }
+    if (data.containsKey('identifier')) {
+      context.handle(
+          _identifierMeta,
+          identifier.isAcceptableOrUnknown(
+              data['identifier']!, _identifierMeta));
+    } else if (isInserting) {
+      context.missing(_identifierMeta);
+    }
+    if (data.containsKey('name_zh')) {
+      context.handle(_nameZhMeta,
+          nameZh.isAcceptableOrUnknown(data['name_zh']!, _nameZhMeta));
+    } else if (isInserting) {
+      context.missing(_nameZhMeta);
+    }
+    if (data.containsKey('name_en')) {
+      context.handle(_nameEnMeta,
+          nameEn.isAcceptableOrUnknown(data['name_en']!, _nameEnMeta));
+    } else if (isInserting) {
+      context.missing(_nameEnMeta);
+    }
+    if (data.containsKey('is_default')) {
+      context.handle(_isDefaultMeta,
+          isDefault.isAcceptableOrUnknown(data['is_default']!, _isDefaultMeta));
+    } else if (isInserting) {
+      context.missing(_isDefaultMeta);
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(_sortOrderMeta,
+          sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta));
+    } else if (isInserting) {
+      context.missing(_sortOrderMeta);
+    }
+    if (data.containsKey('artwork_asset')) {
+      context.handle(
+          _artworkAssetMeta,
+          artworkAsset.isAcceptableOrUnknown(
+              data['artwork_asset']!, _artworkAssetMeta));
+    } else if (isInserting) {
+      context.missing(_artworkAssetMeta);
+    }
+    if (data.containsKey('type_id')) {
+      context.handle(_typeIdMeta,
+          typeId.isAcceptableOrUnknown(data['type_id']!, _typeIdMeta));
+    }
+    if (data.containsKey('note_zh')) {
+      context.handle(_noteZhMeta,
+          noteZh.isAcceptableOrUnknown(data['note_zh']!, _noteZhMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {formId, identifier};
+  @override
+  FormAppearanceRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FormAppearanceRow(
+      formId: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}form_id'])!,
+      identifier: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}identifier'])!,
+      nameZh: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}name_zh'])!,
+      nameEn: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}name_en'])!,
+      isDefault: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}is_default'])!,
+      sortOrder: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}sort_order'])!,
+      artworkAsset: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}artwork_asset'])!,
+      typeId: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}type_id']),
+      noteZh: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}note_zh']),
+    );
+  }
+
+  @override
+  $FormAppearancesTable createAlias(String alias) {
+    return $FormAppearancesTable(attachedDatabase, alias);
+  }
+}
+
+class FormAppearanceRow extends DataClass
+    implements Insertable<FormAppearanceRow> {
+  final int formId;
+  final String identifier;
+  final String nameZh;
+  final String nameEn;
+  final bool isDefault;
+  final int sortOrder;
+  final String artworkAsset;
+  final int? typeId;
+  final String? noteZh;
+  const FormAppearanceRow(
+      {required this.formId,
+      required this.identifier,
+      required this.nameZh,
+      required this.nameEn,
+      required this.isDefault,
+      required this.sortOrder,
+      required this.artworkAsset,
+      this.typeId,
+      this.noteZh});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['form_id'] = Variable<int>(formId);
+    map['identifier'] = Variable<String>(identifier);
+    map['name_zh'] = Variable<String>(nameZh);
+    map['name_en'] = Variable<String>(nameEn);
+    map['is_default'] = Variable<bool>(isDefault);
+    map['sort_order'] = Variable<int>(sortOrder);
+    map['artwork_asset'] = Variable<String>(artworkAsset);
+    if (!nullToAbsent || typeId != null) {
+      map['type_id'] = Variable<int>(typeId);
+    }
+    if (!nullToAbsent || noteZh != null) {
+      map['note_zh'] = Variable<String>(noteZh);
+    }
+    return map;
+  }
+
+  FormAppearancesCompanion toCompanion(bool nullToAbsent) {
+    return FormAppearancesCompanion(
+      formId: Value(formId),
+      identifier: Value(identifier),
+      nameZh: Value(nameZh),
+      nameEn: Value(nameEn),
+      isDefault: Value(isDefault),
+      sortOrder: Value(sortOrder),
+      artworkAsset: Value(artworkAsset),
+      typeId:
+          typeId == null && nullToAbsent ? const Value.absent() : Value(typeId),
+      noteZh:
+          noteZh == null && nullToAbsent ? const Value.absent() : Value(noteZh),
+    );
+  }
+
+  factory FormAppearanceRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FormAppearanceRow(
+      formId: serializer.fromJson<int>(json['formId']),
+      identifier: serializer.fromJson<String>(json['identifier']),
+      nameZh: serializer.fromJson<String>(json['nameZh']),
+      nameEn: serializer.fromJson<String>(json['nameEn']),
+      isDefault: serializer.fromJson<bool>(json['isDefault']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+      artworkAsset: serializer.fromJson<String>(json['artworkAsset']),
+      typeId: serializer.fromJson<int?>(json['typeId']),
+      noteZh: serializer.fromJson<String?>(json['noteZh']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'formId': serializer.toJson<int>(formId),
+      'identifier': serializer.toJson<String>(identifier),
+      'nameZh': serializer.toJson<String>(nameZh),
+      'nameEn': serializer.toJson<String>(nameEn),
+      'isDefault': serializer.toJson<bool>(isDefault),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+      'artworkAsset': serializer.toJson<String>(artworkAsset),
+      'typeId': serializer.toJson<int?>(typeId),
+      'noteZh': serializer.toJson<String?>(noteZh),
+    };
+  }
+
+  FormAppearanceRow copyWith(
+          {int? formId,
+          String? identifier,
+          String? nameZh,
+          String? nameEn,
+          bool? isDefault,
+          int? sortOrder,
+          String? artworkAsset,
+          Value<int?> typeId = const Value.absent(),
+          Value<String?> noteZh = const Value.absent()}) =>
+      FormAppearanceRow(
+        formId: formId ?? this.formId,
+        identifier: identifier ?? this.identifier,
+        nameZh: nameZh ?? this.nameZh,
+        nameEn: nameEn ?? this.nameEn,
+        isDefault: isDefault ?? this.isDefault,
+        sortOrder: sortOrder ?? this.sortOrder,
+        artworkAsset: artworkAsset ?? this.artworkAsset,
+        typeId: typeId.present ? typeId.value : this.typeId,
+        noteZh: noteZh.present ? noteZh.value : this.noteZh,
+      );
+  FormAppearanceRow copyWithCompanion(FormAppearancesCompanion data) {
+    return FormAppearanceRow(
+      formId: data.formId.present ? data.formId.value : this.formId,
+      identifier:
+          data.identifier.present ? data.identifier.value : this.identifier,
+      nameZh: data.nameZh.present ? data.nameZh.value : this.nameZh,
+      nameEn: data.nameEn.present ? data.nameEn.value : this.nameEn,
+      isDefault: data.isDefault.present ? data.isDefault.value : this.isDefault,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      artworkAsset: data.artworkAsset.present
+          ? data.artworkAsset.value
+          : this.artworkAsset,
+      typeId: data.typeId.present ? data.typeId.value : this.typeId,
+      noteZh: data.noteZh.present ? data.noteZh.value : this.noteZh,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FormAppearanceRow(')
+          ..write('formId: $formId, ')
+          ..write('identifier: $identifier, ')
+          ..write('nameZh: $nameZh, ')
+          ..write('nameEn: $nameEn, ')
+          ..write('isDefault: $isDefault, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('artworkAsset: $artworkAsset, ')
+          ..write('typeId: $typeId, ')
+          ..write('noteZh: $noteZh')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(formId, identifier, nameZh, nameEn, isDefault,
+      sortOrder, artworkAsset, typeId, noteZh);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FormAppearanceRow &&
+          other.formId == this.formId &&
+          other.identifier == this.identifier &&
+          other.nameZh == this.nameZh &&
+          other.nameEn == this.nameEn &&
+          other.isDefault == this.isDefault &&
+          other.sortOrder == this.sortOrder &&
+          other.artworkAsset == this.artworkAsset &&
+          other.typeId == this.typeId &&
+          other.noteZh == this.noteZh);
+}
+
+class FormAppearancesCompanion extends UpdateCompanion<FormAppearanceRow> {
+  final Value<int> formId;
+  final Value<String> identifier;
+  final Value<String> nameZh;
+  final Value<String> nameEn;
+  final Value<bool> isDefault;
+  final Value<int> sortOrder;
+  final Value<String> artworkAsset;
+  final Value<int?> typeId;
+  final Value<String?> noteZh;
+  final Value<int> rowid;
+  const FormAppearancesCompanion({
+    this.formId = const Value.absent(),
+    this.identifier = const Value.absent(),
+    this.nameZh = const Value.absent(),
+    this.nameEn = const Value.absent(),
+    this.isDefault = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.artworkAsset = const Value.absent(),
+    this.typeId = const Value.absent(),
+    this.noteZh = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  FormAppearancesCompanion.insert({
+    required int formId,
+    required String identifier,
+    required String nameZh,
+    required String nameEn,
+    required bool isDefault,
+    required int sortOrder,
+    required String artworkAsset,
+    this.typeId = const Value.absent(),
+    this.noteZh = const Value.absent(),
+    this.rowid = const Value.absent(),
+  })  : formId = Value(formId),
+        identifier = Value(identifier),
+        nameZh = Value(nameZh),
+        nameEn = Value(nameEn),
+        isDefault = Value(isDefault),
+        sortOrder = Value(sortOrder),
+        artworkAsset = Value(artworkAsset);
+  static Insertable<FormAppearanceRow> custom({
+    Expression<int>? formId,
+    Expression<String>? identifier,
+    Expression<String>? nameZh,
+    Expression<String>? nameEn,
+    Expression<bool>? isDefault,
+    Expression<int>? sortOrder,
+    Expression<String>? artworkAsset,
+    Expression<int>? typeId,
+    Expression<String>? noteZh,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (formId != null) 'form_id': formId,
+      if (identifier != null) 'identifier': identifier,
+      if (nameZh != null) 'name_zh': nameZh,
+      if (nameEn != null) 'name_en': nameEn,
+      if (isDefault != null) 'is_default': isDefault,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (artworkAsset != null) 'artwork_asset': artworkAsset,
+      if (typeId != null) 'type_id': typeId,
+      if (noteZh != null) 'note_zh': noteZh,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  FormAppearancesCompanion copyWith(
+      {Value<int>? formId,
+      Value<String>? identifier,
+      Value<String>? nameZh,
+      Value<String>? nameEn,
+      Value<bool>? isDefault,
+      Value<int>? sortOrder,
+      Value<String>? artworkAsset,
+      Value<int?>? typeId,
+      Value<String?>? noteZh,
+      Value<int>? rowid}) {
+    return FormAppearancesCompanion(
+      formId: formId ?? this.formId,
+      identifier: identifier ?? this.identifier,
+      nameZh: nameZh ?? this.nameZh,
+      nameEn: nameEn ?? this.nameEn,
+      isDefault: isDefault ?? this.isDefault,
+      sortOrder: sortOrder ?? this.sortOrder,
+      artworkAsset: artworkAsset ?? this.artworkAsset,
+      typeId: typeId ?? this.typeId,
+      noteZh: noteZh ?? this.noteZh,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (formId.present) {
+      map['form_id'] = Variable<int>(formId.value);
+    }
+    if (identifier.present) {
+      map['identifier'] = Variable<String>(identifier.value);
+    }
+    if (nameZh.present) {
+      map['name_zh'] = Variable<String>(nameZh.value);
+    }
+    if (nameEn.present) {
+      map['name_en'] = Variable<String>(nameEn.value);
+    }
+    if (isDefault.present) {
+      map['is_default'] = Variable<bool>(isDefault.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (artworkAsset.present) {
+      map['artwork_asset'] = Variable<String>(artworkAsset.value);
+    }
+    if (typeId.present) {
+      map['type_id'] = Variable<int>(typeId.value);
+    }
+    if (noteZh.present) {
+      map['note_zh'] = Variable<String>(noteZh.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FormAppearancesCompanion(')
+          ..write('formId: $formId, ')
+          ..write('identifier: $identifier, ')
+          ..write('nameZh: $nameZh, ')
+          ..write('nameEn: $nameEn, ')
+          ..write('isDefault: $isDefault, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('artworkAsset: $artworkAsset, ')
+          ..write('typeId: $typeId, ')
+          ..write('noteZh: $noteZh, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $FormTypesTable extends FormTypes
     with TableInfo<$FormTypesTable, FormTypesRow> {
   @override
@@ -8754,6 +9229,8 @@ abstract class _$PokedexDatabase extends GeneratedDatabase {
   late final $MovesTable moves = $MovesTable(this);
   late final $SpeciesTable species = $SpeciesTable(this);
   late final $FormsTable forms = $FormsTable(this);
+  late final $FormAppearancesTable formAppearances =
+      $FormAppearancesTable(this);
   late final $FormTypesTable formTypes = $FormTypesTable(this);
   late final $FormStatsTable formStats = $FormStatsTable(this);
   late final $FormAbilitiesTable formAbilities = $FormAbilitiesTable(this);
@@ -8788,6 +9265,7 @@ abstract class _$PokedexDatabase extends GeneratedDatabase {
         moves,
         species,
         forms,
+        formAppearances,
         formTypes,
         formStats,
         formAbilities,
@@ -10636,6 +11114,243 @@ typedef $$FormsTableProcessedTableManager = ProcessedTableManager<
     $$FormsTableUpdateCompanionBuilder,
     (FormsRow, BaseReferences<_$PokedexDatabase, $FormsTable, FormsRow>),
     FormsRow,
+    PrefetchHooks Function()>;
+typedef $$FormAppearancesTableCreateCompanionBuilder = FormAppearancesCompanion
+    Function({
+  required int formId,
+  required String identifier,
+  required String nameZh,
+  required String nameEn,
+  required bool isDefault,
+  required int sortOrder,
+  required String artworkAsset,
+  Value<int?> typeId,
+  Value<String?> noteZh,
+  Value<int> rowid,
+});
+typedef $$FormAppearancesTableUpdateCompanionBuilder = FormAppearancesCompanion
+    Function({
+  Value<int> formId,
+  Value<String> identifier,
+  Value<String> nameZh,
+  Value<String> nameEn,
+  Value<bool> isDefault,
+  Value<int> sortOrder,
+  Value<String> artworkAsset,
+  Value<int?> typeId,
+  Value<String?> noteZh,
+  Value<int> rowid,
+});
+
+class $$FormAppearancesTableFilterComposer
+    extends Composer<_$PokedexDatabase, $FormAppearancesTable> {
+  $$FormAppearancesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get formId => $composableBuilder(
+      column: $table.formId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get identifier => $composableBuilder(
+      column: $table.identifier, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get nameZh => $composableBuilder(
+      column: $table.nameZh, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get nameEn => $composableBuilder(
+      column: $table.nameEn, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get isDefault => $composableBuilder(
+      column: $table.isDefault, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+      column: $table.sortOrder, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get artworkAsset => $composableBuilder(
+      column: $table.artworkAsset, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get typeId => $composableBuilder(
+      column: $table.typeId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get noteZh => $composableBuilder(
+      column: $table.noteZh, builder: (column) => ColumnFilters(column));
+}
+
+class $$FormAppearancesTableOrderingComposer
+    extends Composer<_$PokedexDatabase, $FormAppearancesTable> {
+  $$FormAppearancesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get formId => $composableBuilder(
+      column: $table.formId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get identifier => $composableBuilder(
+      column: $table.identifier, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get nameZh => $composableBuilder(
+      column: $table.nameZh, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get nameEn => $composableBuilder(
+      column: $table.nameEn, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get isDefault => $composableBuilder(
+      column: $table.isDefault, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+      column: $table.sortOrder, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get artworkAsset => $composableBuilder(
+      column: $table.artworkAsset,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get typeId => $composableBuilder(
+      column: $table.typeId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get noteZh => $composableBuilder(
+      column: $table.noteZh, builder: (column) => ColumnOrderings(column));
+}
+
+class $$FormAppearancesTableAnnotationComposer
+    extends Composer<_$PokedexDatabase, $FormAppearancesTable> {
+  $$FormAppearancesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get formId =>
+      $composableBuilder(column: $table.formId, builder: (column) => column);
+
+  GeneratedColumn<String> get identifier => $composableBuilder(
+      column: $table.identifier, builder: (column) => column);
+
+  GeneratedColumn<String> get nameZh =>
+      $composableBuilder(column: $table.nameZh, builder: (column) => column);
+
+  GeneratedColumn<String> get nameEn =>
+      $composableBuilder(column: $table.nameEn, builder: (column) => column);
+
+  GeneratedColumn<bool> get isDefault =>
+      $composableBuilder(column: $table.isDefault, builder: (column) => column);
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<String> get artworkAsset => $composableBuilder(
+      column: $table.artworkAsset, builder: (column) => column);
+
+  GeneratedColumn<int> get typeId =>
+      $composableBuilder(column: $table.typeId, builder: (column) => column);
+
+  GeneratedColumn<String> get noteZh =>
+      $composableBuilder(column: $table.noteZh, builder: (column) => column);
+}
+
+class $$FormAppearancesTableTableManager extends RootTableManager<
+    _$PokedexDatabase,
+    $FormAppearancesTable,
+    FormAppearanceRow,
+    $$FormAppearancesTableFilterComposer,
+    $$FormAppearancesTableOrderingComposer,
+    $$FormAppearancesTableAnnotationComposer,
+    $$FormAppearancesTableCreateCompanionBuilder,
+    $$FormAppearancesTableUpdateCompanionBuilder,
+    (
+      FormAppearanceRow,
+      BaseReferences<_$PokedexDatabase, $FormAppearancesTable,
+          FormAppearanceRow>
+    ),
+    FormAppearanceRow,
+    PrefetchHooks Function()> {
+  $$FormAppearancesTableTableManager(
+      _$PokedexDatabase db, $FormAppearancesTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FormAppearancesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FormAppearancesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FormAppearancesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> formId = const Value.absent(),
+            Value<String> identifier = const Value.absent(),
+            Value<String> nameZh = const Value.absent(),
+            Value<String> nameEn = const Value.absent(),
+            Value<bool> isDefault = const Value.absent(),
+            Value<int> sortOrder = const Value.absent(),
+            Value<String> artworkAsset = const Value.absent(),
+            Value<int?> typeId = const Value.absent(),
+            Value<String?> noteZh = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              FormAppearancesCompanion(
+            formId: formId,
+            identifier: identifier,
+            nameZh: nameZh,
+            nameEn: nameEn,
+            isDefault: isDefault,
+            sortOrder: sortOrder,
+            artworkAsset: artworkAsset,
+            typeId: typeId,
+            noteZh: noteZh,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required int formId,
+            required String identifier,
+            required String nameZh,
+            required String nameEn,
+            required bool isDefault,
+            required int sortOrder,
+            required String artworkAsset,
+            Value<int?> typeId = const Value.absent(),
+            Value<String?> noteZh = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              FormAppearancesCompanion.insert(
+            formId: formId,
+            identifier: identifier,
+            nameZh: nameZh,
+            nameEn: nameEn,
+            isDefault: isDefault,
+            sortOrder: sortOrder,
+            artworkAsset: artworkAsset,
+            typeId: typeId,
+            noteZh: noteZh,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$FormAppearancesTableProcessedTableManager = ProcessedTableManager<
+    _$PokedexDatabase,
+    $FormAppearancesTable,
+    FormAppearanceRow,
+    $$FormAppearancesTableFilterComposer,
+    $$FormAppearancesTableOrderingComposer,
+    $$FormAppearancesTableAnnotationComposer,
+    $$FormAppearancesTableCreateCompanionBuilder,
+    $$FormAppearancesTableUpdateCompanionBuilder,
+    (
+      FormAppearanceRow,
+      BaseReferences<_$PokedexDatabase, $FormAppearancesTable,
+          FormAppearanceRow>
+    ),
+    FormAppearanceRow,
     PrefetchHooks Function()>;
 typedef $$FormTypesTableCreateCompanionBuilder = FormTypesCompanion Function({
   required int formId,
@@ -13190,6 +13905,8 @@ class $PokedexDatabaseManager {
       $$SpeciesTableTableManager(_db, _db.species);
   $$FormsTableTableManager get forms =>
       $$FormsTableTableManager(_db, _db.forms);
+  $$FormAppearancesTableTableManager get formAppearances =>
+      $$FormAppearancesTableTableManager(_db, _db.formAppearances);
   $$FormTypesTableTableManager get formTypes =>
       $$FormTypesTableTableManager(_db, _db.formTypes);
   $$FormStatsTableTableManager get formStats =>

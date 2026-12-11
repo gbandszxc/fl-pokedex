@@ -27,6 +27,15 @@ mixin _$FormSummary {
   bool get isRegional => throw _privateConstructorUsedError;
   String? get artworkAsset => throw _privateConstructorUsedError;
   List<String> get typeIds => throw _privateConstructorUsedError;
+  List<
+      ({
+        String artworkAsset,
+        String identifier,
+        bool isDefault,
+        String nameZh,
+        String? noteZh,
+        String? typeId
+      })> get appearances => throw _privateConstructorUsedError;
 
   /// 身高（米）= forms.height ÷ 10；上游缺失为 null。
   double? get heightM => throw _privateConstructorUsedError;
@@ -59,6 +68,16 @@ abstract class $FormSummaryCopyWith<$Res> {
       bool isRegional,
       String? artworkAsset,
       List<String> typeIds,
+      List<
+              ({
+                String artworkAsset,
+                String identifier,
+                bool isDefault,
+                String nameZh,
+                String? noteZh,
+                String? typeId
+              })>
+          appearances,
       double? heightM,
       double? weightKg});
 }
@@ -89,6 +108,7 @@ class _$FormSummaryCopyWithImpl<$Res, $Val extends FormSummary>
     Object? isRegional = null,
     Object? artworkAsset = freezed,
     Object? typeIds = null,
+    Object? appearances = null,
     Object? heightM = freezed,
     Object? weightKg = freezed,
   }) {
@@ -137,6 +157,18 @@ class _$FormSummaryCopyWithImpl<$Res, $Val extends FormSummary>
           ? _value.typeIds
           : typeIds // ignore: cast_nullable_to_non_nullable
               as List<String>,
+      appearances: null == appearances
+          ? _value.appearances
+          : appearances // ignore: cast_nullable_to_non_nullable
+              as List<
+                  ({
+                    String artworkAsset,
+                    String identifier,
+                    bool isDefault,
+                    String nameZh,
+                    String? noteZh,
+                    String? typeId
+                  })>,
       heightM: freezed == heightM
           ? _value.heightM
           : heightM // ignore: cast_nullable_to_non_nullable
@@ -169,6 +201,16 @@ abstract class _$$FormSummaryImplCopyWith<$Res>
       bool isRegional,
       String? artworkAsset,
       List<String> typeIds,
+      List<
+              ({
+                String artworkAsset,
+                String identifier,
+                bool isDefault,
+                String nameZh,
+                String? noteZh,
+                String? typeId
+              })>
+          appearances,
       double? heightM,
       double? weightKg});
 }
@@ -197,6 +239,7 @@ class __$$FormSummaryImplCopyWithImpl<$Res>
     Object? isRegional = null,
     Object? artworkAsset = freezed,
     Object? typeIds = null,
+    Object? appearances = null,
     Object? heightM = freezed,
     Object? weightKg = freezed,
   }) {
@@ -245,6 +288,18 @@ class __$$FormSummaryImplCopyWithImpl<$Res>
           ? _value._typeIds
           : typeIds // ignore: cast_nullable_to_non_nullable
               as List<String>,
+      appearances: null == appearances
+          ? _value._appearances
+          : appearances // ignore: cast_nullable_to_non_nullable
+              as List<
+                  ({
+                    String artworkAsset,
+                    String identifier,
+                    bool isDefault,
+                    String nameZh,
+                    String? noteZh,
+                    String? typeId
+                  })>,
       heightM: freezed == heightM
           ? _value.heightM
           : heightM // ignore: cast_nullable_to_non_nullable
@@ -272,9 +327,20 @@ class _$FormSummaryImpl implements _FormSummary {
       required this.isRegional,
       this.artworkAsset,
       required final List<String> typeIds,
+      final List<
+              ({
+                String artworkAsset,
+                String identifier,
+                bool isDefault,
+                String nameZh,
+                String? noteZh,
+                String? typeId
+              })>
+          appearances = const <FormAppearance>[],
       this.heightM,
       this.weightKg})
-      : _typeIds = typeIds;
+      : _typeIds = typeIds,
+        _appearances = appearances;
 
   @override
   final int formId;
@@ -304,6 +370,31 @@ class _$FormSummaryImpl implements _FormSummary {
     return EqualUnmodifiableListView(_typeIds);
   }
 
+  final List<
+      ({
+        String artworkAsset,
+        String identifier,
+        bool isDefault,
+        String nameZh,
+        String? noteZh,
+        String? typeId
+      })> _appearances;
+  @override
+  @JsonKey()
+  List<
+      ({
+        String artworkAsset,
+        String identifier,
+        bool isDefault,
+        String nameZh,
+        String? noteZh,
+        String? typeId
+      })> get appearances {
+    if (_appearances is EqualUnmodifiableListView) return _appearances;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_appearances);
+  }
+
   /// 身高（米）= forms.height ÷ 10；上游缺失为 null。
   @override
   final double? heightM;
@@ -314,7 +405,7 @@ class _$FormSummaryImpl implements _FormSummary {
 
   @override
   String toString() {
-    return 'FormSummary(formId: $formId, speciesId: $speciesId, formIdentifier: $formIdentifier, formNameZh: $formNameZh, formNameEn: $formNameEn, isDefault: $isDefault, isMega: $isMega, isGmax: $isGmax, isRegional: $isRegional, artworkAsset: $artworkAsset, typeIds: $typeIds, heightM: $heightM, weightKg: $weightKg)';
+    return 'FormSummary(formId: $formId, speciesId: $speciesId, formIdentifier: $formIdentifier, formNameZh: $formNameZh, formNameEn: $formNameEn, isDefault: $isDefault, isMega: $isMega, isGmax: $isGmax, isRegional: $isRegional, artworkAsset: $artworkAsset, typeIds: $typeIds, appearances: $appearances, heightM: $heightM, weightKg: $weightKg)';
   }
 
   @override
@@ -340,6 +431,8 @@ class _$FormSummaryImpl implements _FormSummary {
             (identical(other.artworkAsset, artworkAsset) ||
                 other.artworkAsset == artworkAsset) &&
             const DeepCollectionEquality().equals(other._typeIds, _typeIds) &&
+            const DeepCollectionEquality()
+                .equals(other._appearances, _appearances) &&
             (identical(other.heightM, heightM) || other.heightM == heightM) &&
             (identical(other.weightKg, weightKg) ||
                 other.weightKg == weightKg));
@@ -359,6 +452,7 @@ class _$FormSummaryImpl implements _FormSummary {
       isRegional,
       artworkAsset,
       const DeepCollectionEquality().hash(_typeIds),
+      const DeepCollectionEquality().hash(_appearances),
       heightM,
       weightKg);
 
@@ -384,6 +478,16 @@ abstract class _FormSummary implements FormSummary {
       required final bool isRegional,
       final String? artworkAsset,
       required final List<String> typeIds,
+      final List<
+              ({
+                String artworkAsset,
+                String identifier,
+                bool isDefault,
+                String nameZh,
+                String? noteZh,
+                String? typeId
+              })>
+          appearances,
       final double? heightM,
       final double? weightKg}) = _$FormSummaryImpl;
 
@@ -409,6 +513,16 @@ abstract class _FormSummary implements FormSummary {
   String? get artworkAsset;
   @override
   List<String> get typeIds;
+  @override
+  List<
+      ({
+        String artworkAsset,
+        String identifier,
+        bool isDefault,
+        String nameZh,
+        String? noteZh,
+        String? typeId
+      })> get appearances;
 
   /// 身高（米）= forms.height ÷ 10；上游缺失为 null。
   @override

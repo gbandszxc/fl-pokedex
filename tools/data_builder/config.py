@@ -30,16 +30,16 @@ def pokeapi_raw_url(sha: str, name: str) -> str:
 def pokeapi_jsdelivr_url(sha: str, name: str) -> str:
     return f"https://cdn.jsdelivr.net/gh/{REPO_POKEAPI}@{sha}/data/v2/csv/{name}"
 
-def sprites_raw_url(sha: str, image_id: int) -> str:
+def sprites_raw_url(sha: str, source: str) -> str:
     return (
         f"https://raw.githubusercontent.com/{REPO_SPRITES}/{sha}"
-        f"/sprites/pokemon/other/official-artwork/{image_id}.png"
+        f"/sprites/pokemon/{source}.png"
     )
 
-def sprites_jsdelivr_url(sha: str, image_id: int) -> str:
+def sprites_jsdelivr_url(sha: str, source: str) -> str:
     return (
         f"https://cdn.jsdelivr.net/gh/{REPO_SPRITES}@{sha}"
-        f"/sprites/pokemon/other/official-artwork/{image_id}.png"
+        f"/sprites/pokemon/{source}.png"
     )
 
 GITHUB_API_LATEST = "https://api.github.com/repos/{repo}/commits/master"
@@ -64,7 +64,7 @@ ASSETS_FULL_DIR = REPO_ROOT / "assets" / "pokemon" / "full"
 ASSETS_THUMB_DIR = REPO_ROOT / "assets" / "pokemon" / "thumb"
 
 # 运行时用此版本号刷新内置数据库副本，形态名称等数据修正也需要递增。
-SCHEMA_VERSION = 6
+SCHEMA_VERSION = 7
 
 # ---------------------------------------------------------------------------
 # 数据契约常量（docs/data-contract.md §2/§4/§5）

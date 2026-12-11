@@ -12,6 +12,7 @@ import '../../domain/models/flavor_entry.dart';
 import '../../domain/models/form_summary.dart';
 import '../../shared/responsive/breakpoints.dart';
 import '../../shared/widgets/widgets.dart';
+import 'appearance_selector.dart';
 import 'detail_data.dart';
 import 'detail_section_rail.dart';
 import 'evolution_section_placeholder.dart';
@@ -469,10 +470,15 @@ class _DetailScaffold extends ConsumerWidget {
         onApplyFilter: onApplyFilter,
       );
       final formChips = _FormChips(detail: detail, selectedForm: selectedForm);
+      // 外观选择器可能包含提示或换行，自然测高，避免挤压折叠头部的立绘。
+      final hasAppearances = selectedForm.appearances.isNotEmpty;
       // compact / medium：头部收进折叠式 SliverAppBar（滚动收起），
       // pinned TabBar + TabBarView 始终保有视口剩余空间。
+      final minHeight = hasAppearances
+          ? _kHeaderMinHeight + kMinInteractiveDimension
+          : _kHeaderMinHeight;
       final expandedHeight = (MediaQuery.sizeOf(context).height * 0.5)
-          .clamp(_kHeaderMinHeight, _kHeaderExpandedHeight);
+          .clamp(minHeight, _kHeaderExpandedHeight);
       return Scaffold(
         body: DefaultTabController(
           length: _tabLabels.length,
@@ -499,12 +505,19 @@ class _DetailScaffold extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(child: header),
-                        formChips,
+                        if (!hasAppearances) formChips,
                       ],
                     ),
                   ),
                 ),
               ),
+              if (hasAppearances)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(pad, 0, pad, AppSpacing.m),
+                    child: formChips,
+                  ),
+                ),
               SliverPersistentHeader(
                 pinned: true,
                 delegate: _TabBarDelegate(_tabLabels),
@@ -850,7 +863,7 @@ class _TwoColumnDetail extends StatelessWidget {
 
 /// 双列模式的横排头部：立绘居左，编号 / 名称 / 类型 / 分类与形态 chips
 /// 居右。类型徽章行与竖排头部共用 [_TypeBadgesRow]。
-class _HeaderHorizontal extends StatelessWidget {
+class _HeaderHorizontal extends ConsumerWidget {
   const _HeaderHorizontal({
     required this.detail,
     required this.selectedForm,
@@ -864,18 +877,10 @@ class _HeaderHorizontal extends StatelessWidget {
   final ValueChanged<FilterState>? onApplyFilter;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    // 立绘回退：与 _Header 一致（选中形态缺失时用默认形态的图）。
-    String? defaultFormArtwork;
-    for (final form in detail.forms) {
-      if (form.isDefault) {
-        defaultFormArtwork = form.artworkAsset;
-        break;
-      }
-    }
-    final artworkPath = selectedForm.artworkAsset ?? defaultFormArtwork;
+    final (artworkPath, types) = _headerAppearance(ref, detail, selectedForm);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
@@ -907,7 +912,7 @@ class _HeaderHorizontal extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.s),
               _TypeBadgesRow(
-                selectedForm: selectedForm,
+                types: types,
                 onApplyFilter: onApplyFilter,
               ),
               if (detail.genusZh != null ||
@@ -928,16 +933,30 @@ class _HeaderHorizontal extends StatelessWidget {
   }
 }
 
+/// 两种头部布局共用同一份展示数据，资料和种族值仍使用原始 FormSummary。
+(String?, List<String>) _headerAppearance(
+  WidgetRef ref,
+  PokemonDetailData detail,
+  FormSummary form,
+) {
+  final appearance = ref.watch(selectedAppearanceProvider(form));
+  final path = appearance?.artworkAsset ??
+      form.artworkAsset ??
+      detail.forms.firstWhereOrNull((f) => f.isDefault)?.artworkAsset;
+  final type = appearance?.typeId;
+  return (path, type == null ? form.typeIds : [type]);
+}
+
 /// 类型徽章行：Row 而非 Wrap——Wrap 给子项的是有界松约束，TypeBadge 内部
 /// 的 alignment 容器会据此撑满整行（P1-b 全宽色带根因）；Flex 对非弹性
 /// 子项宽度无界，徽章收缩为内容宽。属性最多 2 枚，无溢出。
 class _TypeBadgesRow extends StatelessWidget {
   const _TypeBadgesRow({
-    required this.selectedForm,
+    required this.types,
     this.onApplyFilter,
   });
 
-  final FormSummary selectedForm;
+  final List<String> types;
   final ValueChanged<FilterState>? onApplyFilter;
 
   @override
@@ -945,9 +964,8 @@ class _TypeBadgesRow extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        for (final typeId in selectedForm.typeIds) ...[
-          if (typeId != selectedForm.typeIds.first)
-            const SizedBox(width: AppSpacing.s),
+        for (final typeId in types) ...[
+          if (typeId != types.first) const SizedBox(width: AppSpacing.s),
           _buildBadge(typeId),
         ],
       ],
@@ -1141,7 +1159,7 @@ class _FavoriteAction extends ConsumerWidget {
 }
 
 /// 头部：立绘 + 编号 + 中文名 + 英日文名 + 属性徽章 + 分类与标签。
-class _Header extends StatelessWidget {
+class _Header extends ConsumerWidget {
   const _Header({
     required this.detail,
     required this.selectedForm,
@@ -1159,20 +1177,11 @@ class _Header extends StatelessWidget {
   final ValueChanged<FilterState>? onApplyFilter;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
-    // 立绘回退：选中形态缺失时用默认形态的图（data-contract 的
-    // missingArtwork 约定）；仍缺失则渲染占位图标。
-    String? defaultFormArtwork;
-    for (final form in detail.forms) {
-      if (form.isDefault) {
-        defaultFormArtwork = form.artworkAsset;
-        break;
-      }
-    }
-    final artworkPath = selectedForm.artworkAsset ?? defaultFormArtwork;
+    final (artworkPath, types) = _headerAppearance(ref, detail, selectedForm);
     final artwork = _Artwork(
       key: ValueKey(artworkPath),
       path: artworkPath,
@@ -1199,7 +1208,7 @@ class _Header extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.s),
         _TypeBadgesRow(
-          selectedForm: selectedForm,
+          types: types,
           onApplyFilter: onApplyFilter,
         ),
         if (detail.genusZh != null ||
@@ -1310,7 +1319,7 @@ class _ArtworkState extends State<_Artwork>
   }
 }
 
-/// 形态切换 chips：存在非默认形态时展示，VersionChip 样式横滚行。
+/// 形态切换和形态内的外观切换互相独立。
 class _FormChips extends ConsumerWidget {
   const _FormChips({required this.detail, required this.selectedForm});
 
@@ -1320,9 +1329,19 @@ class _FormChips extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final hasAltForms = detail.forms.any((form) => !form.isDefault);
-    if (!hasAltForms) {
-      return const SizedBox.shrink();
+    if (selectedForm.appearances.isEmpty) {
+      return hasAltForms ? _formRow(ref) : const SizedBox.shrink();
     }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (hasAltForms) _formRow(ref),
+        AppearanceSelector(form: selectedForm),
+      ],
+    );
+  }
+
+  Widget _formRow(WidgetRef ref) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.s),
