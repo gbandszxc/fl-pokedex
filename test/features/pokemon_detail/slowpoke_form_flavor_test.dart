@@ -10,6 +10,7 @@ import 'package:fl_pokedex/app/theme/theme.dart';
 import 'package:fl_pokedex/core/di.dart';
 import 'package:fl_pokedex/data/database/pokedex_database.dart';
 import 'package:fl_pokedex/data/repository/pokedex_repository_impl.dart';
+import 'package:fl_pokedex/features/pokemon_detail/appearance_selector.dart';
 import 'package:fl_pokedex/features/pokemon_detail/pokemon_detail_page.dart';
 import 'package:fl_pokedex/shared/widgets/widgets.dart';
 
@@ -72,7 +73,7 @@ void main() {
     expect(find.widgetWithText(VersionChip, '明亮珍珠'), findsOneWidget);
 
     // 切到伽勒尔的样子：图鉴说明即时刷新为盾版本文本，不残留旧文本。
-    await tester.tap(find.widgetWithText(VersionChip, '伽勒尔的样子'));
+    await tester.tap(find.widgetWithText(FormChoiceChip, '伽勒尔的样子'));
     await tester.pumpAndSettle();
     const galarText = '把尾巴泡在水里后会有甜味渗出，因此它会以尾巴为诱饵吸引宝可梦并将其钓起。';
     expect(find.text(galarText), findsOneWidget);
@@ -82,7 +83,7 @@ void main() {
     expect(find.widgetWithText(VersionChip, '明亮珍珠'), findsNothing);
 
     // 切回默认形态：回到 species 级文本。
-    await tester.tap(find.widgetWithText(VersionChip, '呆呆兽'));
+    await tester.tap(find.widgetWithText(FormChoiceChip, '呆呆兽'));
     await tester.pumpAndSettle();
     expect(find.text(speciesText), findsOneWidget);
     expect(find.text(galarText), findsNothing);

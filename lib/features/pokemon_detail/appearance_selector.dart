@@ -29,16 +29,18 @@ class AppearanceSelector extends ConsumerWidget {
               runSpacing: AppSpacing.s,
               children: [
                 for (final choice in choices)
-                  _AppearanceButton(
-                    appearance: choice,
+                  FormChoiceChip(
+                    label: choice.nameZh,
+                    artworkAsset: choice.artworkAsset,
                     selected: choice == selected,
                     onTap: () => ref.read(provider.notifier).state = choice,
                   ),
               ],
             )
           else
-            _AppearanceButton(
-              appearance: selected,
+            FormChoiceChip(
+              label: selected.nameZh,
+              artworkAsset: selected.artworkAsset,
               count: choices.length,
               onTap: () async {
                 final result = await showModalBottomSheet<FormAppearance>(
@@ -69,33 +71,45 @@ class AppearanceSelector extends ConsumerWidget {
 }
 
 class _Thumbnail extends StatelessWidget {
-  const _Thumbnail(this.appearance, this.size);
+  const _Thumbnail(this.asset, this.size);
 
-  final FormAppearance appearance;
+  final String? asset;
   final double size;
 
   @override
-  Widget build(BuildContext context) => Image.asset(
-        appearance.artworkAsset,
-        width: size,
-        height: size,
-        cacheWidth: (size * MediaQuery.devicePixelRatioOf(context)).ceil(),
-        fit: BoxFit.contain,
-        excludeFromSemantics: true,
-        errorBuilder: (_, __, ___) =>
-            Icon(Icons.image_not_supported_outlined, size: size),
-      );
+  Widget build(BuildContext context) {
+    final path = asset;
+    final placeholder = Icon(
+      Icons.image_not_supported_outlined,
+      size: size,
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
+    );
+    if (path == null || path.isEmpty) return placeholder;
+    return Image.asset(
+      path,
+      width: size,
+      height: size,
+      cacheWidth: (size * MediaQuery.devicePixelRatioOf(context)).ceil(),
+      fit: BoxFit.contain,
+      excludeFromSemantics: true,
+      errorBuilder: (_, __, ___) => placeholder,
+    );
+  }
 }
 
-class _AppearanceButton extends StatelessWidget {
-  const _AppearanceButton({
-    required this.appearance,
+/// 形态与外观共用的图文按钮。网格入口显示数量，直接选择的按钮显示选中态。
+class FormChoiceChip extends StatelessWidget {
+  const FormChoiceChip({
+    super.key,
+    required this.label,
+    required this.artworkAsset,
     required this.onTap,
     this.selected,
     this.count,
-  });
+  }) : assert((selected == null) != (count == null));
 
-  final FormAppearance appearance;
+  final String label;
+  final String? artworkAsset;
   final VoidCallback onTap;
   final bool? selected;
   final int? count;
@@ -125,11 +139,11 @@ class _AppearanceButton extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                _Thumbnail(appearance, AppSpacing.xxl),
+                _Thumbnail(artworkAsset, AppSpacing.xxl),
                 const SizedBox(width: AppSpacing.s),
                 Flexible(
                   child: Text(
-                    appearance.nameZh,
+                    label,
                     style: theme.textTheme.labelLarge?.copyWith(
                       color:
                           active ? colors.onPrimaryContainer : colors.onSurface,
@@ -254,7 +268,7 @@ class _AppearanceSheetState extends State<_AppearanceSheet> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                _Thumbnail(item, size),
+                _Thumbnail(item.artworkAsset, size),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   item.nameZh.replaceAll(' · ', '\n'),

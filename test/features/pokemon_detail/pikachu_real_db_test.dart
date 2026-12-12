@@ -10,8 +10,8 @@ import 'package:fl_pokedex/app/theme/theme.dart';
 import 'package:fl_pokedex/core/di.dart';
 import 'package:fl_pokedex/data/database/pokedex_database.dart';
 import 'package:fl_pokedex/data/repository/pokedex_repository_impl.dart';
+import 'package:fl_pokedex/features/pokemon_detail/appearance_selector.dart';
 import 'package:fl_pokedex/features/pokemon_detail/pokemon_detail_page.dart';
-import 'package:fl_pokedex/shared/widgets/widgets.dart';
 
 import '../../helpers/sqlite_loader.dart';
 
@@ -72,8 +72,8 @@ void main() {
 
     // 真实库：默认形态 + 超极巨化（10199）等非默认形态 → chips 行渲染。
     // 默认形态外的个别形态简中名也含「皮卡丘」字样，故用 findsWidgets。
-    expect(find.widgetWithText(VersionChip, '皮卡丘'), findsWidgets);
-    expect(find.widgetWithText(VersionChip, '超极巨化'), findsOneWidget);
+    expect(find.widgetWithText(FormChoiceChip, '皮卡丘'), findsOneWidget);
+    expect(find.widgetWithText(FormChoiceChip, '超极巨化'), findsOneWidget);
   });
 
   testWidgets('点击超极巨化后资料页身高切换为 21.0 m', (tester) async {
@@ -86,7 +86,7 @@ void main() {
     await tester.pumpAndSettle();
     tester.takeException();
 
-    await tester.tap(find.widgetWithText(VersionChip, '超极巨化'));
+    await tester.tap(find.widgetWithText(FormChoiceChip, '超极巨化'));
     await tester.pumpAndSettle();
 
     // 收起折叠头部，切到资料 tab。

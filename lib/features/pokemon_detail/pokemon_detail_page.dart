@@ -469,12 +469,12 @@ class _DetailScaffold extends ConsumerWidget {
         artworkHeight: null,
         onApplyFilter: onApplyFilter,
       );
-      final formChips = _FormChips(detail: detail, selectedForm: selectedForm);
-      // 外观选择器可能包含提示或换行，自然测高，避免挤压折叠头部的立绘。
-      final hasAppearances = selectedForm.appearances.isNotEmpty;
+      // 图文按钮独立测高，切换形态或显示外观提示时不挤压立绘。
+      final hasChoices =
+          detail.forms.length > 1 || selectedForm.appearances.isNotEmpty;
       // compact / medium：头部收进折叠式 SliverAppBar（滚动收起），
       // pinned TabBar + TabBarView 始终保有视口剩余空间。
-      final minHeight = hasAppearances
+      final minHeight = hasChoices
           ? _kHeaderMinHeight + kMinInteractiveDimension
           : _kHeaderMinHeight;
       final expandedHeight = (MediaQuery.sizeOf(context).height * 0.5)
@@ -501,21 +501,18 @@ class _DetailScaffold extends ConsumerWidget {
                       pad,
                       AppSpacing.m,
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(child: header),
-                        if (!hasAppearances) formChips,
-                      ],
-                    ),
+                    child: header,
                   ),
                 ),
               ),
-              if (hasAppearances)
+              if (hasChoices)
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: EdgeInsets.fromLTRB(pad, 0, pad, AppSpacing.m),
-                    child: formChips,
+                    child: _FormChips(
+                      detail: detail,
+                      selectedForm: selectedForm,
+                    ),
                   ),
                 ),
               SliverPersistentHeader(
@@ -1328,32 +1325,44 @@ class _FormChips extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final hasAltForms = detail.forms.any((form) => !form.isDefault);
-    if (selectedForm.appearances.isEmpty) {
-      return hasAltForms ? _formRow(ref) : const SizedBox.shrink();
-    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (hasAltForms) _formRow(ref),
-        AppearanceSelector(form: selectedForm),
+        if (detail.forms.length > 1) _formRow(ref),
+        if (selectedForm.appearances.isNotEmpty)
+          AppearanceSelector(form: selectedForm),
       ],
     );
   }
 
   Widget _formRow(WidgetRef ref) {
     return SingleChildScrollView(
+      key: ValueKey(detail.speciesId),
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.s),
+      padding: const EdgeInsets.only(top: AppSpacing.s),
       child: Row(
         children: [
           for (final (index, form) in detail.forms.indexed) ...[
-            VersionChip(
-              label: form.formNameZh,
-              selected: form.formId == selectedForm.formId,
-              onTap: () => ref
-                  .read(selectedFormIdProvider(detail.speciesId).notifier)
-                  .state = form.formId,
+            Builder(
+              builder: (context) => FormChoiceChip(
+                label: form.formNameZh,
+                artworkAsset: form.artworkAsset,
+                selected: form.formId == selectedForm.formId,
+                onTap: () {
+                  // 仅移动横向形态行，避免外层详情滚动后遮住主立绘。
+                  Scrollable.of(context).position.ensureVisible(
+                    context.findRenderObject()!,
+                    alignment: 0.5,
+                    duration: MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero
+                        : AppMotion.normal,
+                    curve: AppMotion.curve,
+                  );
+                  ref
+                      .read(selectedFormIdProvider(detail.speciesId).notifier)
+                      .state = form.formId;
+                },
+              ),
             ),
             if (index != detail.forms.length - 1)
               const SizedBox(width: AppSpacing.s),

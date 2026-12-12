@@ -8,6 +8,7 @@ import 'package:fl_pokedex/app/theme/theme.dart';
 import 'package:fl_pokedex/core/di.dart';
 import 'package:fl_pokedex/domain/models/filters.dart';
 import 'package:fl_pokedex/domain/models/species_info.dart';
+import 'package:fl_pokedex/features/pokemon_detail/appearance_selector.dart';
 import 'package:fl_pokedex/features/pokemon_detail/detail_section_rail.dart';
 import 'package:fl_pokedex/features/pokemon_detail/pokemon_detail_page.dart';
 import 'package:fl_pokedex/shared/widgets/widgets.dart';
@@ -393,14 +394,23 @@ void main() {
     testWidgets('渲染超极巨化 / cosplay 形态 chips', (tester) async {
       await pumpPage(tester, speciesId: 25);
 
-      expect(find.widgetWithText(VersionChip, '超极巨化'), findsOneWidget);
+      final gmax = find.widgetWithText(FormChoiceChip, '超极巨化');
+      expect(gmax, findsOneWidget);
+      expect(find.widgetWithText(FormChoiceChip, 'Cosplay Pikachu'),
+          findsOneWidget);
+      // fixture 的超极巨化缺少立绘，保留标签和占位图。
       expect(
-          find.widgetWithText(VersionChip, 'Cosplay Pikachu'), findsOneWidget);
+        find.descendant(
+          of: gmax,
+          matching: find.byIcon(Icons.image_not_supported_outlined),
+        ),
+        findsOneWidget,
+      );
       // 默认形态 chip 选中。
       expect(
         tester
-            .widget<VersionChip>(
-              find.widgetWithText(VersionChip, '皮卡丘'),
+            .widget<FormChoiceChip>(
+              find.widgetWithText(FormChoiceChip, '皮卡丘'),
             )
             .selected,
         isTrue,
@@ -415,7 +425,7 @@ void main() {
 
       await pumpPage(tester, speciesId: 25);
 
-      await tester.tap(find.widgetWithText(VersionChip, '超极巨化'));
+      await tester.tap(find.widgetWithText(FormChoiceChip, '超极巨化'));
       await tester.pumpAndSettle();
       await collapseHeader(tester, speciesId: 25);
       // 360 宽下 5 个 tab 横向溢出：先把「资料」滚入 TabBar 视口。

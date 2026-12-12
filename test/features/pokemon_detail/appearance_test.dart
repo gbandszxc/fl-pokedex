@@ -8,6 +8,7 @@ import 'package:fl_pokedex/app/theme/theme.dart';
 import 'package:fl_pokedex/core/di.dart';
 import 'package:fl_pokedex/data/database/pokedex_database.dart';
 import 'package:fl_pokedex/data/repository/pokedex_repository_impl.dart';
+import 'package:fl_pokedex/features/pokemon_detail/appearance_selector.dart';
 import 'package:fl_pokedex/features/pokemon_detail/pokemon_detail_page.dart';
 
 import '../../helpers/sqlite_loader.dart';
@@ -54,6 +55,50 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   }
+
+  testWidgets('洛托姆六个形态的缩略图对应各自立绘，横滚后可切换', (tester) async {
+    await open(tester, 479, const Size(360, 640));
+    const forms = {
+      '洛托姆': '479',
+      '加热洛托姆': '10008',
+      '清洗洛托姆': '10009',
+      '结冰洛托姆': '10010',
+      '旋转洛托姆': '10011',
+      '切割洛托姆': '10012',
+    };
+    for (final entry in forms.entries) {
+      final chip = find.widgetWithText(FormChoiceChip, entry.key);
+      final image = tester.widget<Image>(
+        find.descendant(of: chip, matching: find.byType(Image)),
+      );
+      final thumbnail = image.image as ResizeImage;
+      expect((thumbnail.imageProvider as AssetImage).assetName,
+          'assets/pokemon/full/${entry.value}.webp');
+      expect(thumbnail.width, image.width!.round());
+      expect(
+          tester.widget<FormChoiceChip>(chip).selected, entry.value == '479');
+    }
+    // 点到第三个按钮露出的部分时，仅滚动形态行，不收起详情头部。
+    final cleaning = find.widgetWithText(FormChoiceChip, '清洗洛托姆');
+    final before = tester.getRect(cleaning);
+    final titleY = tester.getTopLeft(find.text('#479')).dy;
+    expect(before.right, greaterThan(360));
+    await tester.tapAt(before.centerLeft + const Offset(10, 0));
+    await tester.pumpAndSettle();
+    expect(artwork('10009'), findsOneWidget);
+    expect(tester.getRect(cleaning).right, lessThanOrEqualTo(360));
+    expect(tester.getTopLeft(find.text('#479')).dy, titleY);
+    await choose(tester, '切割洛托姆');
+    expect(artwork('10012'), findsOneWidget);
+    expect(
+        find.byKey(const ValueKey('detail_header_type_grass')), findsOneWidget);
+    expect(
+        tester
+            .widget<FormChoiceChip>(
+                find.widgetWithText(FormChoiceChip, '切割洛托姆'))
+            .selected,
+        isTrue);
+  });
 
   testWidgets('窄屏樱花儿立绘和提示双向切换，不改变草属性', (tester) async {
     await open(tester, 421, const Size(320, 568));
