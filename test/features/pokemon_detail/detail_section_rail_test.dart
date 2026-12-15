@@ -14,7 +14,7 @@ import '../../shared/test_utils.dart';
 const double _kBlockHeight = 400;
 
 /// 默认挂载段数（与 [kDetailSectionAnchors] 等长；首条用例断言两者同步）。
-const int _kSectionCount = 5;
+const int _kSectionCount = 6;
 
 /// 受控试验台：pinned SliverAppBar + [sectionCount] 段 [blockHeight] 高区块
 /// + 右侧锚点轨，接线方式与 pokemon_detail_page 的 `_ExpandedDetailBody`
@@ -22,8 +22,8 @@ const int _kSectionCount = 5;
 /// 驱动——钉定逻辑依赖通知的 dragDetails / 活动边界，controller listener
 /// 驱动测不到）。
 ///
-/// [sectionCount] < 5 用来复现「目标分区尚未挂载」——轨道仍在，但
-/// 对应的 GlobalKey 没有挂载点。[blockHeight] < 268 用来复现「目标之后
+/// [sectionCount] < 6 用来复现「目标分区尚未挂载」——轨道仍在，但
+/// 对应的 GlobalKey 没有挂载点。较小的 [blockHeight] 用来复现「目标之后
 /// 内容不足一屏」（跳转落点被 maxScrollExtent 截断到底部）。
 class _RailHarness extends StatefulWidget {
   const _RailHarness({
@@ -134,7 +134,7 @@ void main() {
   DetailSectionRail rail(WidgetTester tester) =>
       tester.widget<DetailSectionRail>(find.byType(DetailSectionRail));
 
-  testWidgets('五段锚点：短名与完整名 Tooltip 齐备，轨道固定宽 56', (tester) async {
+  testWidgets('六段锚点：短名与完整名 Tooltip 齐备，轨道固定宽 56', (tester) async {
     await pumpHarness(tester);
 
     // 试验台默认段数与锚点表同步（否则挂载点错位，后续用例失真）。
@@ -334,13 +334,13 @@ void main() {
 
   group('跳转后钉定（防「落底错亮末段」回归）', () {
     testWidgets('目标之后内容不足一屏：落点被截到底部，高亮钉在被点项', (tester) async {
-      // 块高 200：点「招式」（下标 3）的目标偏移 = 3×200 − 8 = 592，超过
-      // maxScrollExtent（56 + 5×200 − 600 = 456）——末段之后不足一屏。
-      final state = await pumpHarness(tester, blockHeight: 200);
+      // 块高 170：点「招式」（下标 3）的目标偏移 = 3×170 − 8 = 502，超过
+      // maxScrollExtent（56 + 6×170 − 600 = 476）——末段之后不足一屏。
+      final state = await pumpHarness(tester, blockHeight: 170);
 
       // 前置条件确认：目标偏移确实超过滚动上限（截断必然发生）。
       final maxExtent = state.controller.position.maxScrollExtent;
-      expect(maxExtent, lessThan(3 * 200 - AppSpacing.s));
+      expect(maxExtent, lessThan(3 * 170 - AppSpacing.s));
 
       await tester.tap(find.text('招式'));
       await tester.pumpAndSettle();
@@ -351,7 +351,8 @@ void main() {
         reason: '落点被 maxScrollExtent 截断到页面底部',
       );
       // 滚动跟随口径下「到底即认末段」；钉定压过它，高亮仍是被点的「招式」。
-      expect(state.anchors.activeIndexFor(state.controller), 4);
+      expect(
+        state.anchors.activeIndexFor(state.controller), _kSectionCount - 1);
       expect(rail(tester).activeIndex, 3);
     });
 
@@ -364,7 +365,7 @@ void main() {
 
       // 向上拖到底（拖拽随时解除钉定）：高亮交还滚动跟随，按「到底认末段」
       // 亮「资料」——与钉定中的「招式」形成对照。
-      await tester.drag(find.byType(CustomScrollView), const Offset(0, -450));
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -900));
       await tester.pumpAndSettle();
       expect(
           state.controller.offset, state.controller.position.maxScrollExtent);

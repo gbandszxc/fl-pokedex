@@ -9,7 +9,10 @@ import 'package:fl_pokedex/core/di.dart';
 import 'package:fl_pokedex/data/database/pokedex_database.dart';
 import 'package:fl_pokedex/data/repository/pokedex_repository_impl.dart';
 import 'package:fl_pokedex/features/pokemon_detail/appearance_selector.dart';
+import 'package:fl_pokedex/features/pokemon_detail/detail_section_rail.dart';
 import 'package:fl_pokedex/features/pokemon_detail/pokemon_detail_page.dart';
+import 'package:fl_pokedex/features/pokemon_detail/type_matchups_section.dart';
+import 'package:fl_pokedex/shared/widgets/type_badge.dart';
 
 import '../../helpers/sqlite_loader.dart';
 import 'fake_repositories.dart';
@@ -163,8 +166,59 @@ void main() {
     expect(find.text('雌性'), findsNothing);
   });
 
-  testWidgets('阿尔宙斯切换单属性，立绘和徽章同步', (tester) async {
+  Finder multiplierRow(String multiplier) {
+    final label = find.descendant(
+      of: find.byType(TypeMatchupsSection),
+      matching: find.text(multiplier),
+    ).first;
+    return find.ancestor(
+      of: label,
+      matching: find.byWidgetPredicate(
+        (widget) =>
+            widget is Row &&
+            widget.children.any((child) => child is Expanded && child.child is Wrap),
+      ),
+    );
+  }
+
+  Finder badgeInMultiplier(String type, String multiplier) => find.descendant(
+    of: multiplierRow(multiplier),
+    matching: find.byWidgetPredicate(
+      (widget) => widget is TypeBadge && widget.type == type,
+    ),
+  );
+
+  testWidgets('360 宽的克制页签随喷火龙形态更新', (tester) async {
+    await open(tester, 6, const Size(360, 720));
+    final tab = find.widgetWithText(Tab, '克制');
+    await tester.ensureVisible(tab);
+    await tester.pumpAndSettle();
+    await tester.tap(tab);
+    await tester.pumpAndSettle();
+    expect(badgeInMultiplier('rock', '4×'), findsOneWidget);
+    expect(badgeInMultiplier('ground', '0×'), findsOneWidget);
+
+    // The tab is pinned; expand the outer header to reach the form switch.
+    tester.state<NestedScrollViewState>(find.byType(NestedScrollView))
+        .outerController.jumpTo(0);
+    await tester.pumpAndSettle();
+    final mega = find.widgetWithText(FormChoiceChip, '超级喷火龙Ｘ');
+    await tester.ensureVisible(mega);
+    await tester.pumpAndSettle();
+    await tester.tap(mega);
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<TypeMatchupsSection>(find.byType(TypeMatchupsSection)).types,
+      ['fire', 'dragon'],
+    );
+    expect(badgeInMultiplier('rock', '2×'), findsOneWidget);
+    expect(find.text('4×'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('阿尔宙斯切换单属性，立绘、徽章和克制同步', (tester) async {
     await open(tester, 493, const Size(960, 800));
+    expect(badgeInMultiplier('ghost', '0×'), findsOneWidget);
     await choose(tester, '18 种外观');
     await choose(tester, '火属性');
     expect(artwork('493-fire'), findsOneWidget);
@@ -172,5 +226,15 @@ void main() {
         find.byKey(const ValueKey('detail_header_type_fire')), findsOneWidget);
     expect(
         find.byKey(const ValueKey('detail_header_type_normal')), findsNothing);
+
+    await tester.tap(find.descendant(
+      of: find.byType(DetailSectionRail),
+      matching: find.text('克制'),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('属性克制').hitTestable(), findsOneWidget);
+    expect(badgeInMultiplier('water', '2×'), findsOneWidget);
+    expect(find.text('0×'), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 }

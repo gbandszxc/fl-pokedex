@@ -191,7 +191,7 @@ recentIdsProvider: StreamProvider<List<int>>
 
 ## 7. 搜索与筛选语义（E 单元与 C 单元共同遵守）
 
-- 外观中英文名称加入形态索引，排除通用的「原画」入口。属性筛选和命中提示共用同一组候选，`form_appearances.type_id` 非空时代表单独的属性组合，不能跨外观满足多属性 all。外观选择仅改变详情页立绘、提示和属性徽章，种族值、招式、进化继续使用父级 formId。
+- 外观中英文名称加入形态索引，排除通用的「原画」入口。属性筛选和命中提示共用同一组候选，`form_appearances.type_id` 非空时代表单独的属性组合，不能跨外观满足多属性 all。外观选择改变详情页立绘、提示、属性徽章与属性克制，种族值、招式、进化继续使用父级 formId。
 
 - **无搜索词**：直接走 SQL WHERE 筛选（世代 IN、属性匹配**任意形态** `forms` + `form_types` 且 `all` 要求同一形态兼具所选属性、地区经 `species_dex_numbers` EXISTS、编号范围、`species_tags` EXISTS、图鉴分类 `genus_zh_hans`/`genus_en` 等值），按 `national_dex ASC` 排序。若某条目的默认形态不含所选属性而由非默认形态命中，`matchHint` 标注 `形态：{formNameZh}`。
 - **有搜索词**：纯 Dart 内存字符级倒排索引（`lib/data/search/pokedex_search_index.dart`）支持空格多词 AND 交集与分层相关性排序（`score DESC, national_dex ASC`）：

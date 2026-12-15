@@ -19,14 +19,15 @@ import 'evolution_section_placeholder.dart';
 import 'moves_section_placeholder.dart';
 import 'providers.dart';
 import 'speak_button.dart';
+import 'type_matchups_section.dart';
 
 /// 详情页立绘容器高（design-ui.md §3：expanded≈320；compact/medium 折叠
 /// 头部内自适应展开）。
 const double _kArtworkHeightExpanded = 320;
 
-/// 宽屏双列瀑布的内容宽阈值（design-ui.md §2）：滚动区宽 ≥1100 时五段
+/// 宽屏双列瀑布的内容宽阈值（design-ui.md §2）：滚动区宽 ≥1100 时六段
 /// 分左右两列——左列「档案」（图鉴说明/种族值/资料），右列「对局」（进化/
-/// 招式）；以下回退单列 + 锚点轨。取 1100：两列各 ≥538，compact 招式
+/// 招式/属性克制）；以下回退单列 + 锚点轨。取 1100：两列各 ≥538，compact 招式
 /// tile 与说明 ≤640 的阅读宽都成立，对应窗口 ≥1204（内容 + 边距 + 轨）。
 const double _kTwoColumnBreakpoint = 1100;
 
@@ -447,7 +448,7 @@ class _DetailScaffold extends ConsumerWidget {
 
   final ValueChanged<FilterState>? onApplyFilter;
 
-  static const _tabLabels = ['图鉴说明', '种族值', '进化', '招式', '资料'];
+  static const _tabLabels = ['图鉴说明', '种族值', '进化', '招式', '克制', '资料'];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -540,6 +541,10 @@ class _DetailScaffold extends ConsumerWidget {
                 _tabPage(
                   pad,
                   MovesSectionPlaceholder(speciesId: detail.speciesId),
+                ),
+                _tabPage(
+                  pad,
+                  _MatchupsSection(selectedForm: selectedForm),
                 ),
                 _tabPage(
                   pad,
@@ -740,6 +745,14 @@ class _ExpandedDetailBodyState extends State<_ExpandedDetailBody> {
                                   const SizedBox(height: AppSpacing.xxl),
                                   _section(
                                     4,
+                                    _MatchupsSection(
+                                      selectedForm: selectedForm,
+                                      showTitle: true,
+                                    ),
+                                  ),
+                                  const SizedBox(height: AppSpacing.xxl),
+                                  _section(
+                                    5,
                                     _InfoSection(
                                       detail: detail,
                                       selectedForm: selectedForm,
@@ -770,7 +783,7 @@ class _ExpandedDetailBodyState extends State<_ExpandedDetailBody> {
 /// ≥ [_kTwoColumnBreakpoint] 时使用。
 ///
 /// 列按信息聚类：左列「档案」（图鉴说明 / 种族值 / 资料），右列「对局」
-/// （进化 / 招式）——招式折叠后两列高度接近，一屏即可总览。分区组件
+/// （进化 / 招式 / 属性克制）——招式折叠后两列高度接近，一屏即可总览。分区组件
 /// 与单列分支完全同源，仍经 [section] 包锚点挂载点：跳转与高亮在
 /// 双列下照常工作。
 class _TwoColumnDetail extends StatelessWidget {
@@ -820,7 +833,7 @@ class _TwoColumnDetail extends StatelessWidget {
                   section(1, _StatsSection(selectedForm: selectedForm)),
                   const SizedBox(height: AppSpacing.xxl),
                   section(
-                    4,
+                    5,
                     _InfoSection(
                       detail: detail,
                       selectedForm: selectedForm,
@@ -847,6 +860,14 @@ class _TwoColumnDetail extends StatelessWidget {
                   section(
                     3,
                     MovesSectionPlaceholder(speciesId: detail.speciesId),
+                  ),
+                  const SizedBox(height: AppSpacing.xxl),
+                  section(
+                    4,
+                    _MatchupsSection(
+                      selectedForm: selectedForm,
+                      showTitle: true,
+                    ),
                   ),
                 ],
               ),
@@ -940,8 +961,26 @@ class _HeaderHorizontal extends ConsumerWidget {
   final path = appearance?.artworkAsset ??
       form.artworkAsset ??
       detail.forms.firstWhereOrNull((f) => f.isDefault)?.artworkAsset;
-  final type = appearance?.typeId;
-  return (path, type == null ? form.typeIds : [type]);
+  return (path, _effectiveTypeIds(form, appearance?.typeId));
+}
+
+List<String> _effectiveTypeIds(FormSummary form, String? appearanceTypeId) =>
+    appearanceTypeId == null ? form.typeIds : [appearanceTypeId];
+
+class _MatchupsSection extends ConsumerWidget {
+  const _MatchupsSection({required this.selectedForm, this.showTitle = false});
+
+  final FormSummary selectedForm;
+  final bool showTitle;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final appearance = ref.watch(selectedAppearanceProvider(selectedForm));
+    return TypeMatchupsSection(
+      types: _effectiveTypeIds(selectedForm, appearance?.typeId),
+      showTitle: showTitle,
+    );
+  }
 }
 
 /// 类型徽章行：Row 而非 Wrap——Wrap 给子项的是有界松约束，TypeBadge 内部
@@ -1387,6 +1426,7 @@ class _TabBarDelegate extends SliverPersistentHeaderDelegate {
 
   TabBar get _tabBar => TabBar(
         isScrollable: true,
+        labelPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.s),
         tabs: [for (final label in labels) Tab(text: label)],
       );
 

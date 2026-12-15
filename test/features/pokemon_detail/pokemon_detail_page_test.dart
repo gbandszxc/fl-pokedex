@@ -201,10 +201,10 @@ void main() {
   });
 
   group('Tab 导航', () {
-    testWidgets('五个 Tab 标题齐备', (tester) async {
+    testWidgets('六个 Tab 标题齐备', (tester) async {
       await pumpPage(tester);
 
-      for (final title in ['图鉴说明', '种族值', '进化', '招式', '资料']) {
+      for (final title in ['图鉴说明', '种族值', '进化', '招式', '克制', '资料']) {
         expect(find.text(title), findsOneWidget);
       }
     });
@@ -428,7 +428,7 @@ void main() {
       await tester.tap(find.widgetWithText(FormChoiceChip, '超极巨化'));
       await tester.pumpAndSettle();
       await collapseHeader(tester, speciesId: 25);
-      // 360 宽下 5 个 tab 横向溢出：先把「资料」滚入 TabBar 视口。
+      // 360 宽下 6 个 tab 横向溢出：先把「资料」滚入 TabBar 视口。
       await tester.ensureVisible(find.text('资料'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('资料'));
@@ -465,7 +465,7 @@ void main() {
 
       await pumpPage(tester);
 
-      // 五段短名齐备（完整名在 Tooltip 里，见 detail_section_rail_test）。
+      // 六段短名齐备（完整名在 Tooltip 里，见 detail_section_rail_test）。
       expect(find.byType(DetailSectionRail), findsOneWidget);
       for (final anchor in kDetailSectionAnchors) {
         expect(
@@ -580,7 +580,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('点「招式」：落点被截到底时高亮钉在被点项，不亮「资料」', (tester) async {
+    testWidgets('点「克制」：落点被截到底时高亮钉在被点项，不亮「资料」', (tester) async {
       tester.view.physicalSize = const Size(1200, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -588,13 +588,13 @@ void main() {
 
       await pumpPage(tester);
 
-      // 缺陷原始场景（实机复现）：招式段很长、其后的资料段不足一屏，点
-      // 「招式」的目标偏移超过 maxScrollExtent，落点被截断到页面底部——
+      // 防回归场景：克制及其后的资料段不足一屏，点
+      // 「克制」的目标偏移超过 maxScrollExtent，落点被截断到页面底部——
       // 滚动跟随口径的「到底认末段」曾把高亮错给「资料」。
       await tester.tap(
         find.descendant(
           of: find.byType(DetailSectionRail),
-          matching: find.text('招式'),
+          matching: find.text('克制'),
         ),
       );
       await tester.pumpAndSettle();
@@ -611,8 +611,8 @@ void main() {
         tester
             .widget<DetailSectionRail>(find.byType(DetailSectionRail))
             .activeIndex,
-        3,
-        reason: '高亮钉在被点的「招式」（下标 3）',
+        4,
+        reason: '高亮钉在被点的「克制」（下标 4）',
       );
     });
 

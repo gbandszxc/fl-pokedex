@@ -42,14 +42,14 @@ const double _kPixelEpsilon = 1;
 double pinnedDetailHeaderHeight(BuildContext context) =>
     kToolbarHeight + MediaQuery.paddingOf(context).top;
 
-/// 分区锚点的滚动锚定：持五段分区的挂载点，提供「跳到第 i 段」与
+/// 分区锚点的滚动锚定：持六段分区的挂载点，提供「跳到第 i 段」与
 /// 「按当前滚动位置求激活段」。
 ///
 /// 与 [DetailSectionRail] 分工：rail 只负责渲染与回传点击，滚动几何
 /// （偏移换算、激活判定）留在这里。页面私有 State 持有一个实例；单元
 /// 测试可用受控 CustomScrollView 驱动同一实现，不必复刻几何算法。
 class DetailSectionAnchorScroll {
-  /// 五段分区的挂载点（顺序同 [kDetailSectionAnchors]）：包在分区外层
+  /// 六段分区的挂载点（顺序同 [kDetailSectionAnchors]）：包在分区外层
   /// （KeyedSubtree）上，跳转与高亮都按分区顶部定位。
   final List<GlobalKey> sectionKeys = [
     for (final anchor in kDetailSectionAnchors)
@@ -208,7 +208,7 @@ class DetailSectionAnchorScroll {
   /// 当前激活段：过线分区里「最接近判定线」的那段；都还没过线时取
   /// 第一段。
   ///
-  /// 五段规模，线性扫描即可（每帧至多 5 次坐标换算，无需缓存）。单列
+  /// 六段规模，线性扫描即可（每帧至多 6 次坐标换算，无需缓存）。单列
   /// 下分区自上而下单调，「最接近过线」与旧的「倒查取最后一个」等价；
   /// 双列下两列各自的过线段都参与竞争，取更贴近判定线者。
   int activeIndexFor(ScrollController controller) {
@@ -290,7 +290,7 @@ class DetailSectionAnchor {
   final IconData icon;
 }
 
-/// 详情单页五段锚点，顺序与页面分区自上而下一致。
+/// 详情单页六段锚点，顺序与页面分区自上而下一致。
 ///
 /// 图标同属一套线性风格（outlined），不复用属性色语义。
 const List<DetailSectionAnchor> kDetailSectionAnchors = [
@@ -313,6 +313,11 @@ const List<DetailSectionAnchor> kDetailSectionAnchors = [
     label: '招式',
     shortLabel: '招式',
     icon: Icons.bolt_outlined,
+  ),
+  DetailSectionAnchor(
+    label: '属性克制',
+    shortLabel: '克制',
+    icon: Icons.shield_outlined,
   ),
   DetailSectionAnchor(
     label: '资料',
