@@ -157,6 +157,10 @@ double typeEffectiveness(String attackType, Iterable<String> defenderTypes) {
   );
 }
 
+/// 攻防表覆盖的现代 18 基础属性 identifier，顺序即图表展示顺序
+///（单一来源：直接取自 _typeChart 键序，禁止在别处重复矩阵或顺序）。
+List<String> baseTypeChartIds() => _typeChart.keys.toList(growable: false);
+
 /// 承受各属性攻击时，按伤害倍率分组，含 1×。
 Map<double, List<String>> incomingTypeMatchups(Iterable<String> defenderTypes) {
   final groups = <double, List<String>>{};

@@ -9,6 +9,10 @@ import '../features/pokedex/pokedex_home_page.dart';
 import '../features/pokedex/providers.dart';
 import '../features/pokemon_detail/pokemon_detail_page.dart';
 import '../features/settings/settings_page.dart';
+import '../features/tools/iv_calculator_page.dart';
+import '../features/tools/stat_calculator_page.dart';
+import '../features/tools/tools_page.dart';
+import '../features/tools/type_chart_page.dart';
 import 'shell/adaptive_scaffold.dart';
 import 'theme/theme.dart';
 import 'update_startup_check.dart';
@@ -17,7 +21,11 @@ import 'update_startup_check.dart';
 /// ```
 /// /                     图鉴（StatefulShellRoute branch 0）
 /// /favorites            收藏（branch 1）
-/// /settings             设置（branch 2）
+/// /tools                工具（branch 2）
+/// /tools/type-chart     属性相克表
+/// /tools/stat-calculator 能力值计算器
+/// /tools/iv-calculator  个体值反推
+/// /settings             设置（branch 3）
 /// /pokemon/:speciesId   详情
 /// /move/:moveId         招式详情
 /// /search               详情标签的筛选结果
@@ -42,6 +50,26 @@ final routerProvider = Provider<GoRouter>((ref) {
             GoRoute(
               path: '/favorites',
               builder: (context, state) => const FavoritesPage(),
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/tools',
+              builder: (context, state) => const ToolsPage(),
+              routes: [
+                GoRoute(
+                  path: 'type-chart',
+                  builder: (context, state) => const TypeChartPage(),
+                ),
+                GoRoute(
+                  path: 'stat-calculator',
+                  builder: (context, state) => const StatCalculatorPage(),
+                ),
+                GoRoute(
+                  path: 'iv-calculator',
+                  builder: (context, state) => const IvCalculatorPage(),
+                ),
+              ],
             ),
           ]),
           StatefulShellBranch(routes: [
@@ -81,15 +109,14 @@ final routerProvider = Provider<GoRouter>((ref) {
             key: state.pageKey,
             child: child,
             transitionDuration: AppMotion.normal,
-            transitionsBuilder: (context, animation, secondaryAnimation,
-                child) {
+            transitionsBuilder:
+                (context, animation, secondaryAnimation, child) {
               final curved = CurvedAnimation(
                 parent: animation,
                 curve: AppMotion.curve,
               );
               return SlideTransition(
-                position:
-                    Tween(begin: begin, end: Offset.zero).animate(curved),
+                position: Tween(begin: begin, end: Offset.zero).animate(curved),
                 child: child,
               );
             },
@@ -104,7 +131,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           // 每层结果页保有自己的筛选和分页，返回时直接露出原页面。
           return ProviderScope(
             overrides: [
-              filterProvider.overrideWith(() => FilterNotifier(initial: filter)),
+              filterProvider
+                  .overrideWith(() => FilterNotifier(initial: filter)),
             ],
             child: const PokedexHomePage(),
           );

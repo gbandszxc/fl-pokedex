@@ -13,7 +13,7 @@ import '../../shared/widgets/widgets.dart';
 
 /// 自适应壳：compact → 底部 NavigationBar；medium/expanded → 侧边 NavigationRail。
 ///
-/// 断点取自 [windowSizeFor]（DESIGN.md §3）；导航三项：图鉴 / 收藏 / 设置。
+/// 断点取自 [windowSizeFor]（DESIGN.md §3）；导航四项：图鉴 / 收藏 / 工具 / 设置。
 /// 宽 ≥1080（[twoPaneFor]）且停留在图鉴分支时渲染 master-detail 双栏：
 /// 列表面板 + 1px outlineVariant 分隔线 + 详情面板（design-ui.md §2）。
 /// 双栏下点卡片写 [paneSelectionProvider] 而非导航；从双栏推入的
@@ -42,6 +42,11 @@ class AdaptiveScaffold extends StatelessWidget {
               icon: Icon(Icons.favorite_border),
               selectedIcon: Icon(Icons.favorite),
               label: '收藏',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.build_outlined),
+              selectedIcon: Icon(Icons.build),
+              label: '工具',
             ),
             NavigationDestination(
               icon: Icon(Icons.settings_outlined),
@@ -73,6 +78,11 @@ class AdaptiveScaffold extends StatelessWidget {
                 icon: Icon(Icons.favorite_border),
                 selectedIcon: Icon(Icons.favorite),
                 label: Text('收藏'),
+              ),
+              NavigationRailDestination(
+                icon: Icon(Icons.build_outlined),
+                selectedIcon: Icon(Icons.build),
+                label: Text('工具'),
               ),
               NavigationRailDestination(
                 icon: Icon(Icons.settings_outlined),

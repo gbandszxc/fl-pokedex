@@ -12,6 +12,7 @@
 | E 首页 | `lib/features/pokedex/` |
 | F 详情 | `lib/features/pokemon_detail/` `lib/features/moves/` |
 | G 设置收藏 | `lib/features/settings/` `lib/features/favorites/` |
+| T 工具 | `lib/features/tools/` |
 | H 更新通道 | `lib/core/update/` `lib/app/update_startup_check.dart` `lib/features/settings/check_update_row.dart` |
 
 公共依赖顺序：`shared → domain → data → features → app`。features 之间禁止互相 import。
@@ -222,7 +223,8 @@ recentIdsProvider: StreamProvider<List<int>>
 ```
 /                     图鉴（StatefulShellRoute branch 0）
 /favorites            收藏（branch 1）
-/settings             设置（branch 2）
+/tools                工具（branch 2；落地页 + 子路由 type-chart / stat-calculator / iv-calculator）
+/settings             设置（branch 3）
 /pokemon/:speciesId   详情（compact/medium 全页；expanded+twoPane 时由首页分支内嵌渲染）
 /move/:moveId         招式详情（全页推入）
 /search               详情标签筛选结果（全页推入，初始条件由路由参数传入）
