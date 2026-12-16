@@ -432,6 +432,44 @@ void main() {
     expect(find.text('妙蛙种子'), findsWidgets);
   });
 
+  testWidgets('手机多次点击进化链后，保留逐级返回也能一键回首页', (tester) async {
+    final (container, _) = await _pumpApp(tester, size: const Size(390, 844));
+    await tester.tap(find.text('妙蛙种子').first);
+    await tester.pumpAndSettle();
+
+    for (final (target, label) in [(2, '妙蛙草'), (1, '妙蛙种子'), (2, '妙蛙草')]) {
+      final tab = find.widgetWithText(Tab, '进化').hitTestable();
+      await tester.tap(tab);
+      await tester.pumpAndSettle();
+      final node = find.text(label).last;
+      await tester.ensureVisible(node);
+      await tester.tap(node);
+      await tester.pumpAndSettle();
+      expect(_location(container), '/pokemon/$target');
+    }
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(_location(container), '/pokemon/1');
+
+    await tester.tap(find.byTooltip('回到图鉴首页'));
+    await tester.pumpAndSettle();
+    expect(_location(container), '/');
+    expect(container.read(routerProvider).canPop(), isFalse);
+    expect(find.text('图鉴'), findsWidgets);
+  });
+
+  testWidgets('宽屏全页直达仍可一键回首页', (tester) async {
+    final (container, _) = await _pumpApp(tester, size: const Size(1200, 900));
+    container.read(routerProvider).go('/pokemon/1');
+    await _pumpDetailReady(tester);
+    expect(find.byType(BackButton), findsNothing);
+    await tester.tap(find.byTooltip('回到图鉴首页'));
+    await tester.pumpAndSettle();
+    expect(_location(container), '/');
+    expect(container.read(routerProvider).canPop(), isFalse);
+  });
+
   testWidgets('1200 宽：卡片密度切换 舒适 200/244 ↔ 紧凑 156/200', (tester) async {
     final (container, _) =
         await _pumpApp(tester, size: const Size(1200, 900));

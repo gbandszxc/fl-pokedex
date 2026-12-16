@@ -103,6 +103,16 @@ void main() {
       expect(find.text('种子宝可梦'), findsOneWidget);
     });
 
+    testWidgets('详情分类用幻兽，筛选短名保持不变', (tester) async {
+      repo.speciesInfo[1] =
+          repo.speciesInfo[1]!.copyWith(tags: [SpecialTag.mythical]);
+      await pumpPage(tester);
+
+      expect(find.text('幻兽'), findsWidgets);
+      expect(find.text('幻之'), findsNothing);
+      expect(SpecialTag.mythical.labelZh, '幻之');
+    });
+
     testWidgets('light / dark 主题均正确渲染关键内容', (tester) async {
       for (final brightness in Brightness.values) {
         await pumpPage(tester, brightness: brightness);
@@ -644,8 +654,8 @@ void main() {
       expect(
         panelRight -
             tester.getRect(
-              find.descendant(
-                of: find.byType(SliverAppBar),
+              find.ancestor(
+                of: heart,
                 matching: find.byType(IconButton),
               ),
             ).right,

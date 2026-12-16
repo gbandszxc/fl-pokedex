@@ -5905,6 +5905,18 @@ class $EvolutionEdgesTable extends EvolutionEdges
       requiredDuringInsert: true,
       defaultConstraints: GeneratedColumn.constraintIsAlways(
           'CHECK ("turn_upside_down" IN (0, 1))'));
+  static const VerificationMeta _minStepsMeta =
+      const VerificationMeta('minSteps');
+  @override
+  late final GeneratedColumn<int> minSteps = GeneratedColumn<int>(
+      'min_steps', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _versionGroupMeta =
+      const VerificationMeta('versionGroup');
+  @override
+  late final GeneratedColumn<String> versionGroup = GeneratedColumn<String>(
+      'version_group', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
   @override
   List<GeneratedColumn> get $columns => [
         chainId,
@@ -5930,7 +5942,9 @@ class $EvolutionEdgesTable extends EvolutionEdges
         partyType,
         tradeSpecies,
         needsOverworldRain,
-        turnUpsideDown
+        turnUpsideDown,
+        minSteps,
+        versionGroup
       ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -6074,6 +6088,16 @@ class $EvolutionEdgesTable extends EvolutionEdges
     } else if (isInserting) {
       context.missing(_turnUpsideDownMeta);
     }
+    if (data.containsKey('min_steps')) {
+      context.handle(_minStepsMeta,
+          minSteps.isAcceptableOrUnknown(data['min_steps']!, _minStepsMeta));
+    }
+    if (data.containsKey('version_group')) {
+      context.handle(
+          _versionGroupMeta,
+          versionGroup.isAcceptableOrUnknown(
+              data['version_group']!, _versionGroupMeta));
+    }
     return context;
   }
 
@@ -6132,6 +6156,10 @@ class $EvolutionEdgesTable extends EvolutionEdges
           DriftSqlType.bool, data['${effectivePrefix}needs_overworld_rain'])!,
       turnUpsideDown: attachedDatabase.typeMapping
           .read(DriftSqlType.bool, data['${effectivePrefix}turn_upside_down'])!,
+      minSteps: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}min_steps']),
+      versionGroup: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}version_group']),
     );
   }
 
@@ -6167,6 +6195,8 @@ class EvolutionEdgesRow extends DataClass
   final String? tradeSpecies;
   final bool needsOverworldRain;
   final bool turnUpsideDown;
+  final int? minSteps;
+  final String? versionGroup;
   const EvolutionEdgesRow(
       {required this.chainId,
       this.fromSpeciesId,
@@ -6191,7 +6221,9 @@ class EvolutionEdgesRow extends DataClass
       this.partyType,
       this.tradeSpecies,
       required this.needsOverworldRain,
-      required this.turnUpsideDown});
+      required this.turnUpsideDown,
+      this.minSteps,
+      this.versionGroup});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -6255,6 +6287,12 @@ class EvolutionEdgesRow extends DataClass
     }
     map['needs_overworld_rain'] = Variable<bool>(needsOverworldRain);
     map['turn_upside_down'] = Variable<bool>(turnUpsideDown);
+    if (!nullToAbsent || minSteps != null) {
+      map['min_steps'] = Variable<int>(minSteps);
+    }
+    if (!nullToAbsent || versionGroup != null) {
+      map['version_group'] = Variable<String>(versionGroup);
+    }
     return map;
   }
 
@@ -6316,6 +6354,12 @@ class EvolutionEdgesRow extends DataClass
           : Value(tradeSpecies),
       needsOverworldRain: Value(needsOverworldRain),
       turnUpsideDown: Value(turnUpsideDown),
+      minSteps: minSteps == null && nullToAbsent
+          ? const Value.absent()
+          : Value(minSteps),
+      versionGroup: versionGroup == null && nullToAbsent
+          ? const Value.absent()
+          : Value(versionGroup),
     );
   }
 
@@ -6348,6 +6392,8 @@ class EvolutionEdgesRow extends DataClass
       tradeSpecies: serializer.fromJson<String?>(json['tradeSpecies']),
       needsOverworldRain: serializer.fromJson<bool>(json['needsOverworldRain']),
       turnUpsideDown: serializer.fromJson<bool>(json['turnUpsideDown']),
+      minSteps: serializer.fromJson<int?>(json['minSteps']),
+      versionGroup: serializer.fromJson<String?>(json['versionGroup']),
     );
   }
   @override
@@ -6379,6 +6425,8 @@ class EvolutionEdgesRow extends DataClass
       'tradeSpecies': serializer.toJson<String?>(tradeSpecies),
       'needsOverworldRain': serializer.toJson<bool>(needsOverworldRain),
       'turnUpsideDown': serializer.toJson<bool>(turnUpsideDown),
+      'minSteps': serializer.toJson<int?>(minSteps),
+      'versionGroup': serializer.toJson<String?>(versionGroup),
     };
   }
 
@@ -6406,7 +6454,9 @@ class EvolutionEdgesRow extends DataClass
           Value<String?> partyType = const Value.absent(),
           Value<String?> tradeSpecies = const Value.absent(),
           bool? needsOverworldRain,
-          bool? turnUpsideDown}) =>
+          bool? turnUpsideDown,
+          Value<int?> minSteps = const Value.absent(),
+          Value<String?> versionGroup = const Value.absent()}) =>
       EvolutionEdgesRow(
         chainId: chainId ?? this.chainId,
         fromSpeciesId:
@@ -6440,6 +6490,9 @@ class EvolutionEdgesRow extends DataClass
             tradeSpecies.present ? tradeSpecies.value : this.tradeSpecies,
         needsOverworldRain: needsOverworldRain ?? this.needsOverworldRain,
         turnUpsideDown: turnUpsideDown ?? this.turnUpsideDown,
+        minSteps: minSteps.present ? minSteps.value : this.minSteps,
+        versionGroup:
+            versionGroup.present ? versionGroup.value : this.versionGroup,
       );
   EvolutionEdgesRow copyWithCompanion(EvolutionEdgesCompanion data) {
     return EvolutionEdgesRow(
@@ -6487,6 +6540,10 @@ class EvolutionEdgesRow extends DataClass
       turnUpsideDown: data.turnUpsideDown.present
           ? data.turnUpsideDown.value
           : this.turnUpsideDown,
+      minSteps: data.minSteps.present ? data.minSteps.value : this.minSteps,
+      versionGroup: data.versionGroup.present
+          ? data.versionGroup.value
+          : this.versionGroup,
     );
   }
 
@@ -6516,7 +6573,9 @@ class EvolutionEdgesRow extends DataClass
           ..write('partyType: $partyType, ')
           ..write('tradeSpecies: $tradeSpecies, ')
           ..write('needsOverworldRain: $needsOverworldRain, ')
-          ..write('turnUpsideDown: $turnUpsideDown')
+          ..write('turnUpsideDown: $turnUpsideDown, ')
+          ..write('minSteps: $minSteps, ')
+          ..write('versionGroup: $versionGroup')
           ..write(')'))
         .toString();
   }
@@ -6546,7 +6605,9 @@ class EvolutionEdgesRow extends DataClass
         partyType,
         tradeSpecies,
         needsOverworldRain,
-        turnUpsideDown
+        turnUpsideDown,
+        minSteps,
+        versionGroup
       ]);
   @override
   bool operator ==(Object other) =>
@@ -6575,7 +6636,9 @@ class EvolutionEdgesRow extends DataClass
           other.partyType == this.partyType &&
           other.tradeSpecies == this.tradeSpecies &&
           other.needsOverworldRain == this.needsOverworldRain &&
-          other.turnUpsideDown == this.turnUpsideDown);
+          other.turnUpsideDown == this.turnUpsideDown &&
+          other.minSteps == this.minSteps &&
+          other.versionGroup == this.versionGroup);
 }
 
 class EvolutionEdgesCompanion extends UpdateCompanion<EvolutionEdgesRow> {
@@ -6603,6 +6666,8 @@ class EvolutionEdgesCompanion extends UpdateCompanion<EvolutionEdgesRow> {
   final Value<String?> tradeSpecies;
   final Value<bool> needsOverworldRain;
   final Value<bool> turnUpsideDown;
+  final Value<int?> minSteps;
+  final Value<String?> versionGroup;
   final Value<int> rowid;
   const EvolutionEdgesCompanion({
     this.chainId = const Value.absent(),
@@ -6629,6 +6694,8 @@ class EvolutionEdgesCompanion extends UpdateCompanion<EvolutionEdgesRow> {
     this.tradeSpecies = const Value.absent(),
     this.needsOverworldRain = const Value.absent(),
     this.turnUpsideDown = const Value.absent(),
+    this.minSteps = const Value.absent(),
+    this.versionGroup = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   EvolutionEdgesCompanion.insert({
@@ -6656,6 +6723,8 @@ class EvolutionEdgesCompanion extends UpdateCompanion<EvolutionEdgesRow> {
     this.tradeSpecies = const Value.absent(),
     required bool needsOverworldRain,
     required bool turnUpsideDown,
+    this.minSteps = const Value.absent(),
+    this.versionGroup = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : chainId = Value(chainId),
         toSpeciesId = Value(toSpeciesId),
@@ -6688,6 +6757,8 @@ class EvolutionEdgesCompanion extends UpdateCompanion<EvolutionEdgesRow> {
     Expression<String>? tradeSpecies,
     Expression<bool>? needsOverworldRain,
     Expression<bool>? turnUpsideDown,
+    Expression<int>? minSteps,
+    Expression<String>? versionGroup,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -6717,6 +6788,8 @@ class EvolutionEdgesCompanion extends UpdateCompanion<EvolutionEdgesRow> {
       if (needsOverworldRain != null)
         'needs_overworld_rain': needsOverworldRain,
       if (turnUpsideDown != null) 'turn_upside_down': turnUpsideDown,
+      if (minSteps != null) 'min_steps': minSteps,
+      if (versionGroup != null) 'version_group': versionGroup,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -6746,6 +6819,8 @@ class EvolutionEdgesCompanion extends UpdateCompanion<EvolutionEdgesRow> {
       Value<String?>? tradeSpecies,
       Value<bool>? needsOverworldRain,
       Value<bool>? turnUpsideDown,
+      Value<int?>? minSteps,
+      Value<String?>? versionGroup,
       Value<int>? rowid}) {
     return EvolutionEdgesCompanion(
       chainId: chainId ?? this.chainId,
@@ -6773,6 +6848,8 @@ class EvolutionEdgesCompanion extends UpdateCompanion<EvolutionEdgesRow> {
       tradeSpecies: tradeSpecies ?? this.tradeSpecies,
       needsOverworldRain: needsOverworldRain ?? this.needsOverworldRain,
       turnUpsideDown: turnUpsideDown ?? this.turnUpsideDown,
+      minSteps: minSteps ?? this.minSteps,
+      versionGroup: versionGroup ?? this.versionGroup,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -6853,6 +6930,12 @@ class EvolutionEdgesCompanion extends UpdateCompanion<EvolutionEdgesRow> {
     if (turnUpsideDown.present) {
       map['turn_upside_down'] = Variable<bool>(turnUpsideDown.value);
     }
+    if (minSteps.present) {
+      map['min_steps'] = Variable<int>(minSteps.value);
+    }
+    if (versionGroup.present) {
+      map['version_group'] = Variable<String>(versionGroup.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -6886,6 +6969,8 @@ class EvolutionEdgesCompanion extends UpdateCompanion<EvolutionEdgesRow> {
           ..write('tradeSpecies: $tradeSpecies, ')
           ..write('needsOverworldRain: $needsOverworldRain, ')
           ..write('turnUpsideDown: $turnUpsideDown, ')
+          ..write('minSteps: $minSteps, ')
+          ..write('versionGroup: $versionGroup, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -12128,6 +12213,8 @@ typedef $$EvolutionEdgesTableCreateCompanionBuilder = EvolutionEdgesCompanion
   Value<String?> tradeSpecies,
   required bool needsOverworldRain,
   required bool turnUpsideDown,
+  Value<int?> minSteps,
+  Value<String?> versionGroup,
   Value<int> rowid,
 });
 typedef $$EvolutionEdgesTableUpdateCompanionBuilder = EvolutionEdgesCompanion
@@ -12156,6 +12243,8 @@ typedef $$EvolutionEdgesTableUpdateCompanionBuilder = EvolutionEdgesCompanion
   Value<String?> tradeSpecies,
   Value<bool> needsOverworldRain,
   Value<bool> turnUpsideDown,
+  Value<int?> minSteps,
+  Value<String?> versionGroup,
   Value<int> rowid,
 });
 
@@ -12242,6 +12331,12 @@ class $$EvolutionEdgesTableFilterComposer
   ColumnFilters<bool> get turnUpsideDown => $composableBuilder(
       column: $table.turnUpsideDown,
       builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get minSteps => $composableBuilder(
+      column: $table.minSteps, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get versionGroup => $composableBuilder(
+      column: $table.versionGroup, builder: (column) => ColumnFilters(column));
 }
 
 class $$EvolutionEdgesTableOrderingComposer
@@ -12333,6 +12428,13 @@ class $$EvolutionEdgesTableOrderingComposer
   ColumnOrderings<bool> get turnUpsideDown => $composableBuilder(
       column: $table.turnUpsideDown,
       builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get minSteps => $composableBuilder(
+      column: $table.minSteps, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get versionGroup => $composableBuilder(
+      column: $table.versionGroup,
+      builder: (column) => ColumnOrderings(column));
 }
 
 class $$EvolutionEdgesTableAnnotationComposer
@@ -12415,6 +12517,12 @@ class $$EvolutionEdgesTableAnnotationComposer
 
   GeneratedColumn<bool> get turnUpsideDown => $composableBuilder(
       column: $table.turnUpsideDown, builder: (column) => column);
+
+  GeneratedColumn<int> get minSteps =>
+      $composableBuilder(column: $table.minSteps, builder: (column) => column);
+
+  GeneratedColumn<String> get versionGroup => $composableBuilder(
+      column: $table.versionGroup, builder: (column) => column);
 }
 
 class $$EvolutionEdgesTableTableManager extends RootTableManager<
@@ -12468,6 +12576,8 @@ class $$EvolutionEdgesTableTableManager extends RootTableManager<
             Value<String?> tradeSpecies = const Value.absent(),
             Value<bool> needsOverworldRain = const Value.absent(),
             Value<bool> turnUpsideDown = const Value.absent(),
+            Value<int?> minSteps = const Value.absent(),
+            Value<String?> versionGroup = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               EvolutionEdgesCompanion(
@@ -12495,6 +12605,8 @@ class $$EvolutionEdgesTableTableManager extends RootTableManager<
             tradeSpecies: tradeSpecies,
             needsOverworldRain: needsOverworldRain,
             turnUpsideDown: turnUpsideDown,
+            minSteps: minSteps,
+            versionGroup: versionGroup,
             rowid: rowid,
           ),
           createCompanionCallback: ({
@@ -12522,6 +12634,8 @@ class $$EvolutionEdgesTableTableManager extends RootTableManager<
             Value<String?> tradeSpecies = const Value.absent(),
             required bool needsOverworldRain,
             required bool turnUpsideDown,
+            Value<int?> minSteps = const Value.absent(),
+            Value<String?> versionGroup = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               EvolutionEdgesCompanion.insert(
@@ -12549,6 +12663,8 @@ class $$EvolutionEdgesTableTableManager extends RootTableManager<
             tradeSpecies: tradeSpecies,
             needsOverworldRain: needsOverworldRain,
             turnUpsideDown: turnUpsideDown,
+            minSteps: minSteps,
+            versionGroup: versionGroup,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0

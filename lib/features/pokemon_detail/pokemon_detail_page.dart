@@ -325,7 +325,7 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
     _resolveNeighbors(dexOrder, speciesId);
     final detailAsync = ref.watch(pokemonDetailProvider(speciesId));
     final page = detailAsync.when(
-      loading: () => const _DetailSkeleton(),
+      loading: () => _DetailSkeleton(showHomeButton: !_embeddedInPane),
       error: (error, stackTrace) {
         if (error is SpeciesNotFoundException) {
           return Scaffold(
@@ -341,7 +341,9 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
           );
         }
         return Scaffold(
-          appBar: AppBar(),
+          appBar: AppBar(
+            actions: [if (!_embeddedInPane) const _DetailHomeAction()],
+          ),
           body: EmptyState(
             title: '加载失败',
             message: '数据读取出现问题，请检查本地数据后重试。',
@@ -387,7 +389,9 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
 
 /// 整页骨架（头部结构等价的加载占位）。
 class _DetailSkeleton extends StatelessWidget {
-  const _DetailSkeleton();
+  const _DetailSkeleton({required this.showHomeButton});
+
+  final bool showHomeButton;
 
   @override
   Widget build(BuildContext context) {
@@ -395,7 +399,9 @@ class _DetailSkeleton extends StatelessWidget {
     final isExpanded =
         windowSizeFor(MediaQuery.sizeOf(context).width) == WindowSize.expanded;
     return Scaffold(
-      appBar: AppBar(),
+      appBar: AppBar(
+        actions: [if (showHomeButton) const _DetailHomeAction()],
+      ),
       body: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(pad, AppSpacing.s, pad, AppSpacing.xl),
         child: Skeleton(
@@ -492,6 +498,7 @@ class _DetailScaffold extends ConsumerWidget {
                 leading: canPop ? const BackButton() : null,
                 actionsPadding: _kActionsEndPadding,
                 actions: [
+                  if (showBackButton) const _DetailHomeAction(),
                   _FavoriteAction(speciesId: detail.speciesId),
                 ],
                 flexibleSpace: FlexibleSpaceBar(
@@ -569,6 +576,7 @@ class _DetailScaffold extends ConsumerWidget {
         detail: detail,
         selectedForm: selectedForm,
         canPop: canPop,
+        showHomeButton: showBackButton,
         pad: pad,
         onApplyFilter: onApplyFilter,
       ),
@@ -591,6 +599,7 @@ class _ExpandedDetailBody extends StatefulWidget {
     required this.detail,
     required this.selectedForm,
     required this.canPop,
+    required this.showHomeButton,
     required this.pad,
     this.onApplyFilter,
   });
@@ -601,6 +610,8 @@ class _ExpandedDetailBody extends StatefulWidget {
 
   /// 是否展示返回入口（全页路由有栈为 true；双栏面板无栈）。
   final bool canPop;
+
+  final bool showHomeButton;
 
   /// 页面水平留白（expanded = 24）。
   final double pad;
@@ -673,6 +684,7 @@ class _ExpandedDetailBodyState extends State<_ExpandedDetailBody> {
                   leading: widget.canPop ? const BackButton() : null,
                   actionsPadding: _kActionsEndPadding,
                   actions: [
+                    if (widget.showHomeButton) const _DetailHomeAction(),
                     _FavoriteAction(speciesId: detail.speciesId),
                   ],
                 ),
@@ -1165,6 +1177,18 @@ class _DetailMetaChip extends StatelessWidget {
     }
     return Tooltip(message: tooltip, child: chip);
   }
+}
+
+/// 跳回图鉴主分支并清除覆盖其上的详情栈；左侧返回键仍逐级回退。
+class _DetailHomeAction extends StatelessWidget {
+  const _DetailHomeAction();
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+        tooltip: '回到图鉴首页',
+        onPressed: () => context.go('/'),
+        icon: const Icon(Icons.home_outlined),
+      );
 }
 
 /// 常驻收藏心（AppBar action）。

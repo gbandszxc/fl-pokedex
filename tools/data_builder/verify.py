@@ -174,6 +174,17 @@ def main(argv: list[str] | None = None) -> int:
                  "location", "time_of_day", "min_happiness")) for e in out_edges),
             f"triggers={sorted({e['trigger'] for e in out_edges})}")
 
+    # 《朱／紫》同行进化须保留上游步数与版本组，而不是只剩升级。
+    walking = q(
+        "SELECT from_species_id, to_species_id, min_steps, trigger, version_group "
+        "FROM evolution_edges WHERE min_steps IS NOT NULL"
+    ).fetchall()
+    walking_expected = {(922, 923), (946, 947), (953, 954)}
+    walking_actual = {(r[0], r[1]) for r in walking
+                      if r[2] == 1000 and r[3] == "level-up" and r[4] == "scarlet-violet"}
+    c.check("§8.4 朱／紫三条 Let's Go 进化保留 1000 步",
+            walking_expected <= walking_actual, str([tuple(r) for r in walking]))
+
     # ---- 5. 皮卡丘：形态数与默认形态身高体重 ----
     n_pika = q("SELECT COUNT(*) FROM forms WHERE species_id = 25").fetchone()[0]
     c.check("§8.5 皮卡丘 forms ≥ 6", n_pika >= 6, f"实际 {n_pika}")

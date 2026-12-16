@@ -17,6 +17,8 @@ class EvolutionEdge with _$EvolutionEdge {
     int? toFormId,
     required String trigger,
     int? minLevel,
+    int? minSteps,
+    String? versionGroup,
     String? item,
     String? heldItem,
     String? knownMove,

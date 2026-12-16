@@ -401,6 +401,10 @@ class EvolutionEdges extends Table {
 
   BoolColumn get turnUpsideDown => boolean().named('turn_upside_down')();
 
+  IntColumn get minSteps => integer().nullable().named('min_steps')();
+
+  TextColumn get versionGroup => text().nullable().named('version_group')();
+
   @override
   Set<Column> get primaryKey => {chainId, toFormId};
 }

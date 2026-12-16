@@ -73,7 +73,7 @@ void main() {
       expect(display.entryForDisplay()?.text, startsWith(textStart));
       expect(flavorFallbackLanguageLabel(display), isNull);
     }
-    expect(await db.metaDao.getMetaValue('schema_version'), '7');
+    expect(await db.metaDao.getMetaValue('schema_version'), '8');
     expect((await repository.getForms(421)).single.appearances, hasLength(2));
     expect(await userFile.readAsBytes(), const [2, 5, 9]);
   });

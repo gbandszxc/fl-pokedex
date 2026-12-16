@@ -23,6 +23,8 @@ mixin _$EvolutionEdge {
   int? get toFormId => throw _privateConstructorUsedError;
   String get trigger => throw _privateConstructorUsedError;
   int? get minLevel => throw _privateConstructorUsedError;
+  int? get minSteps => throw _privateConstructorUsedError;
+  String? get versionGroup => throw _privateConstructorUsedError;
   String? get item => throw _privateConstructorUsedError;
   String? get heldItem => throw _privateConstructorUsedError;
   String? get knownMove => throw _privateConstructorUsedError;
@@ -62,6 +64,8 @@ abstract class $EvolutionEdgeCopyWith<$Res> {
       int? toFormId,
       String trigger,
       int? minLevel,
+      int? minSteps,
+      String? versionGroup,
       String? item,
       String? heldItem,
       String? knownMove,
@@ -103,6 +107,8 @@ class _$EvolutionEdgeCopyWithImpl<$Res, $Val extends EvolutionEdge>
     Object? toFormId = freezed,
     Object? trigger = null,
     Object? minLevel = freezed,
+    Object? minSteps = freezed,
+    Object? versionGroup = freezed,
     Object? item = freezed,
     Object? heldItem = freezed,
     Object? knownMove = freezed,
@@ -150,6 +156,14 @@ class _$EvolutionEdgeCopyWithImpl<$Res, $Val extends EvolutionEdge>
           ? _value.minLevel
           : minLevel // ignore: cast_nullable_to_non_nullable
               as int?,
+      minSteps: freezed == minSteps
+          ? _value.minSteps
+          : minSteps // ignore: cast_nullable_to_non_nullable
+              as int?,
+      versionGroup: freezed == versionGroup
+          ? _value.versionGroup
+          : versionGroup // ignore: cast_nullable_to_non_nullable
+              as String?,
       item: freezed == item
           ? _value.item
           : item // ignore: cast_nullable_to_non_nullable
@@ -238,6 +252,8 @@ abstract class _$$EvolutionEdgeImplCopyWith<$Res>
       int? toFormId,
       String trigger,
       int? minLevel,
+      int? minSteps,
+      String? versionGroup,
       String? item,
       String? heldItem,
       String? knownMove,
@@ -277,6 +293,8 @@ class __$$EvolutionEdgeImplCopyWithImpl<$Res>
     Object? toFormId = freezed,
     Object? trigger = null,
     Object? minLevel = freezed,
+    Object? minSteps = freezed,
+    Object? versionGroup = freezed,
     Object? item = freezed,
     Object? heldItem = freezed,
     Object? knownMove = freezed,
@@ -324,6 +342,14 @@ class __$$EvolutionEdgeImplCopyWithImpl<$Res>
           ? _value.minLevel
           : minLevel // ignore: cast_nullable_to_non_nullable
               as int?,
+      minSteps: freezed == minSteps
+          ? _value.minSteps
+          : minSteps // ignore: cast_nullable_to_non_nullable
+              as int?,
+      versionGroup: freezed == versionGroup
+          ? _value.versionGroup
+          : versionGroup // ignore: cast_nullable_to_non_nullable
+              as String?,
       item: freezed == item
           ? _value.item
           : item // ignore: cast_nullable_to_non_nullable
@@ -407,6 +433,8 @@ class _$EvolutionEdgeImpl extends _EvolutionEdge {
       this.toFormId,
       required this.trigger,
       this.minLevel,
+      this.minSteps,
+      this.versionGroup,
       this.item,
       this.heldItem,
       this.knownMove,
@@ -440,6 +468,10 @@ class _$EvolutionEdgeImpl extends _EvolutionEdge {
   final String trigger;
   @override
   final int? minLevel;
+  @override
+  final int? minSteps;
+  @override
+  final String? versionGroup;
   @override
   final String? item;
   @override
@@ -477,7 +509,7 @@ class _$EvolutionEdgeImpl extends _EvolutionEdge {
 
   @override
   String toString() {
-    return 'EvolutionEdge(chainId: $chainId, fromSpeciesId: $fromSpeciesId, toSpeciesId: $toSpeciesId, fromFormId: $fromFormId, toFormId: $toFormId, trigger: $trigger, minLevel: $minLevel, item: $item, heldItem: $heldItem, knownMove: $knownMove, knownMoveType: $knownMoveType, location: $location, region: $region, timeOfDay: $timeOfDay, gender: $gender, minHappiness: $minHappiness, minAffection: $minAffection, minBeauty: $minBeauty, relativePhysicalStats: $relativePhysicalStats, partySpecies: $partySpecies, partyType: $partyType, tradeSpecies: $tradeSpecies, needsRain: $needsRain, turnUpsideDown: $turnUpsideDown)';
+    return 'EvolutionEdge(chainId: $chainId, fromSpeciesId: $fromSpeciesId, toSpeciesId: $toSpeciesId, fromFormId: $fromFormId, toFormId: $toFormId, trigger: $trigger, minLevel: $minLevel, minSteps: $minSteps, versionGroup: $versionGroup, item: $item, heldItem: $heldItem, knownMove: $knownMove, knownMoveType: $knownMoveType, location: $location, region: $region, timeOfDay: $timeOfDay, gender: $gender, minHappiness: $minHappiness, minAffection: $minAffection, minBeauty: $minBeauty, relativePhysicalStats: $relativePhysicalStats, partySpecies: $partySpecies, partyType: $partyType, tradeSpecies: $tradeSpecies, needsRain: $needsRain, turnUpsideDown: $turnUpsideDown)';
   }
 
   @override
@@ -497,6 +529,10 @@ class _$EvolutionEdgeImpl extends _EvolutionEdge {
             (identical(other.trigger, trigger) || other.trigger == trigger) &&
             (identical(other.minLevel, minLevel) ||
                 other.minLevel == minLevel) &&
+            (identical(other.minSteps, minSteps) ||
+                other.minSteps == minSteps) &&
+            (identical(other.versionGroup, versionGroup) ||
+                other.versionGroup == versionGroup) &&
             (identical(other.item, item) || other.item == item) &&
             (identical(other.heldItem, heldItem) ||
                 other.heldItem == heldItem) &&
@@ -540,6 +576,8 @@ class _$EvolutionEdgeImpl extends _EvolutionEdge {
         toFormId,
         trigger,
         minLevel,
+        minSteps,
+        versionGroup,
         item,
         heldItem,
         knownMove,
@@ -577,6 +615,8 @@ abstract class _EvolutionEdge extends EvolutionEdge {
       final int? toFormId,
       required final String trigger,
       final int? minLevel,
+      final int? minSteps,
+      final String? versionGroup,
       final String? item,
       final String? heldItem,
       final String? knownMove,
@@ -610,6 +650,10 @@ abstract class _EvolutionEdge extends EvolutionEdge {
   String get trigger;
   @override
   int? get minLevel;
+  @override
+  int? get minSteps;
+  @override
+  String? get versionGroup;
   @override
   String? get item;
   @override

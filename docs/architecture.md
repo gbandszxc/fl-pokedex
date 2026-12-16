@@ -82,7 +82,7 @@ FlavorEntry { int versionId; String versionIdentifier; String versionNameZh; Str
   int generationId; String language; String text; }   // language ∈ zh_hans/zh_hant/en/ja
 // evolution.dart
 EvolutionEdge { int chainId; int? fromSpeciesId; int toSpeciesId; int? fromFormId; int? toFormId;
-  String trigger; int? minLevel; String? item; String? heldItem; String? knownMove;
+  String trigger; int? minLevel; int? minSteps; String? versionGroup; String? item; String? heldItem; String? knownMove;
   String? knownMoveType; String? location; String? region; String? timeOfDay; String? gender;
   int? minHappiness; int? minAffection; int? minBeauty; String? relativePhysicalStats;
   String? partySpecies; String? partyType; String? tradeSpecies;

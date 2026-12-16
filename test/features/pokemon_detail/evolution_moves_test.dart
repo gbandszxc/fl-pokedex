@@ -1472,6 +1472,46 @@ void main() {
       tester.view.resetDevicePixelRatio();
     });
 
+    testWidgets("真实库：三条朱／紫进化均显示 Let's Go、1000 步和在球外升级",
+        (tester) async {
+      final db = PokedexDatabase(
+        PokedexDatabase.readOnlyExecutor(File('assets/database/pokedex.db')),
+      );
+      addTearDown(db.close);
+      final realRepo = PokedexRepositoryImpl(
+        db,
+        loadManifestJson: () async => const <String, dynamic>{},
+      );
+
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      for (final (id, evolvedName) in [
+        (922, '巴布土拨'),
+        (946, '怖纳噬草'),
+        (953, '虫甲圣'),
+      ]) {
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [pokedexRepositoryProvider.overrideWithValue(realRepo)],
+            child: MaterialApp(
+              theme: buildLightTheme(),
+              home: Scaffold(
+                body: EvolutionSectionPlaceholder(speciesId: id),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text(evolvedName), findsOneWidget);
+        expect(find.text("朱／紫：Let's Go"), findsOneWidget);
+        expect(find.text('同行 1000 步'), findsOneWidget);
+        expect(find.text('在球外升级'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      }
+    });
+
     testWidgets('PokemonDetailPage 支持 initialFormId 预选特定形态并高亮进化树',
         (tester) async {
       final db = PokedexDatabase(

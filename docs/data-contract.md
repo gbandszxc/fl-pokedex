@@ -17,7 +17,7 @@ manifest.json：
 
 ```json
 {
-  "schemaVersion": 7,
+  "schemaVersion": 8,
   "dataVersion": "pokeapi@<short-sha>",
   "pokemonCount": 1025,
   "formCount": 0,
@@ -158,6 +158,7 @@ CREATE TABLE evolution_edges(
   party_species TEXT, party_type TEXT, trade_species TEXT,
   needs_overworld_rain INTEGER NOT NULL DEFAULT 0,
   turn_upside_down INTEGER NOT NULL DEFAULT 0,
+  min_steps INTEGER, version_group TEXT,
   PRIMARY KEY(chain_id, to_form_id));
 CREATE INDEX idx_evo_from ON evolution_edges(from_species_id);
 CREATE INDEX idx_evo_to ON evolution_edges(to_species_id);

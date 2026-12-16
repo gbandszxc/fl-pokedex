@@ -136,6 +136,7 @@ CREATE TABLE evolution_edges(
   party_species TEXT, party_type TEXT, trade_species TEXT,
   needs_overworld_rain INTEGER NOT NULL DEFAULT 0,
   turn_upside_down INTEGER NOT NULL DEFAULT 0,
+  min_steps INTEGER, version_group TEXT,
   PRIMARY KEY(chain_id, to_form_id));
 CREATE INDEX idx_evo_from ON evolution_edges(from_species_id);
 CREATE INDEX idx_evo_to ON evolution_edges(to_species_id);
@@ -748,6 +749,7 @@ class Builder:
             int(r["id"]): int(r["pokemon_id"]) for r in self.read("pokemon_forms.csv")
         }
         triggers = {r["id"]: r["identifier"] for r in self.read("evolution_triggers.csv")}
+        version_groups = {r["id"]: r["identifier"] for r in self.read("version_groups.csv")}
         items = {r["id"]: r["identifier"] for r in self.read("items.csv")}
         locations = {r["id"]: r["identifier"] for r in self.read("locations.csv")}
         regions = {r["id"]: r["identifier"] for r in self.read("regions.csv")}
@@ -820,7 +822,7 @@ class Builder:
             for rf in root_forms:
                 self.rows["evolution_edges"].append(
                     (chain, None, form_species[rf], None, rf, cfg.EVO_ROOT_TRIGGER,
-                     *([None] * 16), 0, 0))
+                     *([None] * 16), 0, 0, None, None))
 
             for from_fid, to_fid, r in sorted(
                 chain_edges,
@@ -856,6 +858,8 @@ class Builder:
                     species_ident.get(int(r["trade_species_id"])) if r["trade_species_id"] else None,
                     _flag(r["needs_overworld_rain"]),
                     _flag(r["turn_upside_down"]),
+                    _int(r.get("minimum_steps")),
+                    version_groups.get(r["version_group_id"]),
                 ))
         if merged_out:
             self.notes["evolution_variant_rows_merged"] = merged_out

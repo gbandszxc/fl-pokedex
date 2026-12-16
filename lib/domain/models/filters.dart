@@ -59,7 +59,7 @@ extension SpecialTagMeta on SpecialTag {
   /// 详情页与搜索命中提示用名称。
   String get detailLabelZh => switch (this) {
         SpecialTag.legendary => '传说',
-        SpecialTag.mythical => '幻之',
+        SpecialTag.mythical => '幻兽',
         SpecialTag.ultraBeast => '究极异兽',
         SpecialTag.paradox => '悖谬宝可梦',
         SpecialTag.pseudoLegendary => '准传说',

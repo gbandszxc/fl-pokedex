@@ -411,8 +411,19 @@ List<String> evolutionConditionLabels(
 
   // trigger：use-item 的边由「使用{道具}」承载语义，不重复展示 trigger。
   final useItemCovered = edge.trigger == 'use-item' && edge.item != null;
-  if (!useItemCovered) {
-    labels.add(_kTriggerZh[edge.trigger] ?? beautifyIdentifier(edge.trigger));
+  final steps = edge.minSteps;
+  final letsGoLevelUp = steps != null &&
+      edge.versionGroup == 'scarlet-violet' &&
+      edge.trigger == 'level-up';
+  if (letsGoLevelUp) {
+    labels.add("朱／紫：Let's Go");
+    labels.add('同行 $steps 步');
+    labels.add('在球外升级');
+  } else {
+    if (!useItemCovered) {
+      labels.add(_kTriggerZh[edge.trigger] ?? beautifyIdentifier(edge.trigger));
+    }
+    if (steps != null) labels.add('同行 $steps 步');
   }
 
   if (edge.item != null) {

@@ -116,6 +116,8 @@ class EvolutionEdgeData {
     this.toTypeIds = const <String>[],
     required this.toThumbAsset,
     this.minLevel,
+    this.minSteps,
+    this.versionGroup,
     this.item,
     this.heldItem,
     this.knownMove,
@@ -149,6 +151,8 @@ class EvolutionEdgeData {
   final List<String> toTypeIds;
   final String? toThumbAsset;
   final int? minLevel;
+  final int? minSteps;
+  final String? versionGroup;
   final String? item;
   final String? heldItem;
   final String? knownMove;
@@ -178,6 +182,8 @@ class EvolutionEdgeData {
         toFormId: toFormId,
         trigger: trigger,
         minLevel: minLevel,
+        minSteps: minSteps,
+        versionGroup: versionGroup,
         item: item,
         heldItem: heldItem,
         knownMove: knownMove,
@@ -1040,7 +1046,8 @@ class EvolutionDao extends DatabaseAccessor<PokedexDatabase>
     final rows = await customSelect(
       'SELECT e.chain_id, e.from_species_id, e.to_species_id, '
       '       e.from_form_id, e.to_form_id, e.trigger, '
-      '       e.min_level, e.item, e.held_item, e.known_move, '
+      '       e.min_level, e.min_steps, e.version_group, '
+      '       e.item, e.held_item, e.known_move, '
       '       e.known_move_type, e.location, e.region, e.time_of_day, '
       '       e.gender, e.min_happiness, e.min_affection, e.min_beauty, '
       '       e.relative_physical_stats, e.party_species, e.party_type, '
@@ -1088,6 +1095,8 @@ class EvolutionDao extends DatabaseAccessor<PokedexDatabase>
             toTypeIds: _typeIdsFromCsv(row.data['to_type_ids_csv'] as String?),
             toThumbAsset: row.data['to_thumb_asset'] as String?,
             minLevel: row.data['min_level'] as int?,
+            minSteps: row.data['min_steps'] as int?,
+            versionGroup: row.data['version_group'] as String?,
             item: row.data['item'] as String?,
             heldItem: row.data['held_item'] as String?,
             knownMove: row.data['known_move'] as String?,

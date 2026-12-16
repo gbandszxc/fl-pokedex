@@ -1,12 +1,12 @@
 {
-  "schemaVersion": 7,
+  "schemaVersion": 8,
   "dataVersion": "pokeapi@de6760be38b6",
   "pokemonCount": 1025,
   "formCount": 1351,
   "moveCount": 938,
   "abilityCount": 374,
   "versionCount": 53,
-  "buildDate": "2026-12-11T23:53:42+00:00",
+  "buildDate": "2026-12-16T00:52:47+00:00",
   "upstreamRevision": {
     "pokeapi": "de6760be38b60a3024f1d9054330ff265f0dc619",
     "sprites": "97d1af6e69e0ca7b988526c1722d4e7f63ab5790"
