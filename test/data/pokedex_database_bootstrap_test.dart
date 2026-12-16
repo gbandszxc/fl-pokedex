@@ -47,12 +47,12 @@ void main() {
         'CREATE TABLE meta(key TEXT PRIMARY KEY, value TEXT NOT NULL)',
       );
       await oldDb.customStatement(
-        "INSERT INTO meta (key, value) VALUES ('schema_version', '6')",
+        "INSERT INTO meta (key, value) VALUES ('schema_version', '7')",
       );
     } finally {
       await oldDb.close();
     }
-    expect(await PokedexDatabase.storedSchemaVersion(pokedexFile), 6);
+    expect(await PokedexDatabase.storedSchemaVersion(pokedexFile), 7);
     final userFile = File('${directory.path}/user.db');
     await userFile.writeAsBytes(const [2, 5, 9]);
 
@@ -74,6 +74,11 @@ void main() {
       expect(flavorFallbackLanguageLabel(display), isNull);
     }
     expect(await db.metaDao.getMetaValue('schema_version'), '8');
+    final chain = (await repository.getEvolutionTree(946))!;
+    final edge = chain.nodesBySpeciesId[946]!.children.single;
+    expect(edge.toSpeciesId, 947);
+    expect(edge.minSteps, 1000);
+    expect(edge.versionGroup, 'scarlet-violet');
     expect((await repository.getForms(421)).single.appearances, hasLength(2));
     expect(await userFile.readAsBytes(), const [2, 5, 9]);
   });
