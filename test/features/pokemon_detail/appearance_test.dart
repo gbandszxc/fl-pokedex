@@ -11,6 +11,8 @@ import 'package:fl_pokedex/data/repository/pokedex_repository_impl.dart';
 import 'package:fl_pokedex/features/pokemon_detail/appearance_selector.dart';
 import 'package:fl_pokedex/features/pokemon_detail/detail_section_rail.dart';
 import 'package:fl_pokedex/features/pokemon_detail/pokemon_detail_page.dart';
+import 'package:fl_pokedex/features/pokemon_detail/spinda_artwork.dart';
+import 'package:fl_pokedex/features/pokemon_detail/spinda_generator.dart';
 import 'package:fl_pokedex/features/pokemon_detail/type_matchups_section.dart';
 import 'package:fl_pokedex/shared/widgets/type_badge.dart';
 
@@ -155,6 +157,7 @@ void main() {
 
   testWidgets('性别图切换不替换独立形态，切至超极巨化后隐藏性别入口', (tester) async {
     await open(tester, 25, const Size(320, 568));
+    expect(find.byType(SpindaGeneratorButton), findsNothing);
     await choose(tester, '雌性');
     expect(artwork('25-female'), findsOneWidget);
     await choose(tester, '雄性');
@@ -165,6 +168,36 @@ void main() {
     expect(artwork('10199'), findsOneWidget);
     expect(find.text('雌性'), findsNothing);
   });
+
+  for (final size in [const Size(320, 568), const Size(1440, 900)]) {
+    testWidgets('晃晃斑 $size：应用异色斑纹，取消重选后保留，能恢复原画', (tester) async {
+      await open(tester, 327, size);
+      expect(artwork('327'), findsOneWidget);
+      await choose(tester, '斑纹生成器');
+      final field = find.byKey(const ValueKey('spinda-code'));
+      await tester.enterText(field, '0x00abcdef');
+      await tester.tap(find.widgetWithText(FilterChip, '异色'));
+      await tester.pumpAndSettle();
+      await choose(tester, '应用斑纹');
+      final applied = tester.widget<SpindaArtwork>(find.byType(SpindaArtwork));
+      expect(applied.pattern.code, '0x00ABCDEF');
+      expect(applied.pattern.shiny, isTrue);
+
+      await choose(tester, '斑纹生成器');
+      expect(tester.widget<TextField>(field).controller!.text, '0x00ABCDEF');
+      await tester.enterText(field, 'FFFFFFFF');
+      await tester.tap(find.descendant(
+        of: find.byType(Dialog),
+        matching: find.byType(CloseButton),
+      ));
+      await tester.pumpAndSettle();
+      expect(tester.widget<SpindaArtwork>(find.byType(SpindaArtwork)).pattern,
+          same(applied.pattern));
+      await choose(tester, '恢复原画');
+      expect(artwork('327'), findsOneWidget);
+      expect(find.byType(SpindaArtwork), findsNothing);
+    });
+  }
 
   Finder multiplierRow(String multiplier) {
     final label = find.descendant(

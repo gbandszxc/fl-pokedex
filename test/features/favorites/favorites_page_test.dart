@@ -114,17 +114,17 @@ void main() {
   });
 
   testWidgets('最近浏览行：区块标题 + 最新在前，点按导航并记录', (tester) async {
-    var (_, pokedex, favorites) = await _pumpFavorites(
+    final (_, pokedex, favorites) = await _pumpFavorites(
       tester,
       favorites: const [1],
-      recents: const [25, 4], // 尾部最新 → 行内应先皮卡丘后小火龙。
+      recents: const [4, 25], // 最近浏览了小火龙。
     );
 
     expect(find.text('最近浏览'), findsOneWidget);
     expect(find.text('皮卡丘'), findsOneWidget);
     expect(find.text('小火龙'), findsOneWidget);
 
-    // 行内顺序：仓储「最新在尾部」→ 展示反转，小火龙（最新）在最左。
+    // 小火龙最新，排在最左。
     final pikachuCenter = tester.getCenter(find.text('皮卡丘'));
     final charmanderCenter = tester.getCenter(find.text('小火龙'));
     expect(charmanderCenter.dx, lessThan(pikachuCenter.dx));
@@ -133,15 +133,17 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
-    // 导航到详情页 + addRecent 已记录（25 已在尾部 → [4, 25] 不变）。
+    // 重访皮卡丘后移到首位，返回收藏页时缩略图也应随之重排。
     expect(find.text('detail-25'), findsOneWidget);
-    expect(favorites.recents, [4, 25]);
-    expect(pokedex.summariesCalls, isNotEmpty);
+    expect(favorites.recents, [25, 4]);
 
-    // 回到收藏页时视图仍正常。
     await tester.pageBack();
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('最近浏览'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(pokedex.summariesCalls, contains(equals([25, 4])));
+    expect(
+      tester.getCenter(find.text('皮卡丘')).dx,
+      lessThan(tester.getCenter(find.text('小火龙')).dx),
+    );
   });
 
   testWidgets('最近浏览行宽 76（图 + 名）', (tester) async {

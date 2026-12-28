@@ -300,6 +300,6 @@ final _paneRecentSummariesProvider =
   if (ids.isEmpty) {
     return const <PokemonSummary>[];
   }
-  final latest = ids.reversed.take(8).toList();
+  final latest = ids.take(8).toList();
   return ref.watch(pokedexRepositoryProvider).getPokemonSummaries(latest);
 });

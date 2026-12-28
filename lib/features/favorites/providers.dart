@@ -12,7 +12,7 @@ final favoriteSpeciesIdsProvider = StreamProvider<List<int>>((ref) {
   return ref.watch(favoritesRepositoryProvider).watchFavoriteSpeciesIds();
 });
 
-/// 最近浏览 speciesId 流（仓储保证去重 + 上限 30，最新在尾部）。
+/// 最近浏览 speciesId 流（仓储已去重，最新在前，最多 30 条）。
 final recentIdsProvider = StreamProvider<List<int>>((ref) {
   return ref.watch(favoritesRepositoryProvider).watchRecentSpeciesIds();
 });
@@ -35,7 +35,7 @@ final favoriteSummariesProvider =
 final recentSummariesProvider =
     FutureProvider<List<PokemonSummary>>((ref) async {
   final ids = await ref.watch(recentIdsProvider.future);
-  final latest = ids.reversed.take(recentDisplayLimit).toList();
+  final latest = ids.take(recentDisplayLimit).toList();
   return ref.watch(pokedexRepositoryProvider).getPokemonSummaries(latest);
 });
 

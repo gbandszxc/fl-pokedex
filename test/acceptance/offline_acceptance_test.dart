@@ -73,8 +73,11 @@ void main() {
     });
 
     /// 冷启动真实 app（覆盖数据库 provider 为真实库 / 内存库，
-    /// 仓储沿用 di.dart 默认工厂），视口 800×600（medium 单栏路径）。
-    Future<ProviderContainer> pumpApp(WidgetTester tester) async {
+    /// 仓储沿用 di.dart 默认工厂），默认视口 800×600（medium 单栏路径）。
+    Future<ProviderContainer> pumpApp(
+      WidgetTester tester, {
+      Size size = const Size(800, 600),
+    }) async {
       final container = ProviderContainer(
         overrides: [
           pokedexDatabaseProvider.overrideWithValue(pokedexDb),
@@ -86,7 +89,7 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      tester.view.physicalSize = const Size(800, 600);
+      tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
@@ -174,6 +177,54 @@ void main() {
         reason: '折叠头部未收起，tab 内容区仍被压缩',
       );
     }
+
+    testWidgets('最近浏览按时间倒序，双栏图鉴取最新 8 条，收藏页取最新 12 条', (tester) async {
+      // 编号与时间顺序不同，且记录数超过两个页面的展示上限。
+      const newestFirst = [
+        (327, '晃晃斑'),
+        (25, '皮卡丘'),
+        (133, '伊布'),
+        (150, '超梦'),
+        (94, '耿鬼'),
+        (54, '可达鸭'),
+        (143, '卡比兽'),
+        (151, '梦幻'),
+        (80, '呆壳兽'),
+        (130, '暴鲤龙'),
+        (39, '胖丁'),
+        (52, '喵喵'),
+        (6, '喷火龙'),
+      ];
+      await userDb.batch((batch) {
+        batch.insertAll(userDb.recents, [
+          for (final (index, (id, _)) in newestFirst.indexed)
+            RecentRow(
+              speciesId: id,
+              viewedAt: DateTime.utc(2020, 1, 31 - index).toIso8601String(),
+            ),
+        ]);
+      });
+
+      Future<void> expectRecents(int limit) async {
+        await pumpUntilFound(tester, find.text('最近浏览'));
+        final strip = find.byWidgetPredicate(
+          (widget) =>
+              widget is ListView && widget.scrollDirection == Axis.horizontal,
+        );
+        final labels = find.descendant(of: strip, matching: find.byType(Text));
+        expect(
+          tester.widgetList<Text>(labels).map((text) => text.data),
+          newestFirst.take(limit).map((item) => item.$2),
+        );
+      }
+
+      await pumpApp(tester, size: const Size(1440, 900));
+      await expectRecents(8);
+      await tester.tap(find.text('收藏'));
+      await pumpFor(tester);
+      await expectRecents(12);
+      assertNoException(tester, '最近浏览排序');
+    });
 
     testWidgets('冷启动 → 搜索 → 详情 → 设置切深色：全程 0 网络请求',
         (tester) async {

@@ -4,6 +4,7 @@ import '../../core/di.dart';
 import '../../domain/models/flavor_entry.dart';
 import '../../domain/models/form_summary.dart';
 import 'detail_data.dart';
+import 'spinda_pattern.dart';
 
 /// species 不存在（数据里没有对应的全国图鉴条目）。
 class SpeciesNotFoundException implements Exception {
@@ -60,6 +61,9 @@ final selectedAppearanceProvider =
     StateProvider.autoDispose.family<FormAppearance?, FormSummary>(
   (ref, form) => form.appearances.where((a) => a.isDefault).firstOrNull,
 );
+
+/// 本次会话在晃晃斑详情页应用的斑纹。null 显示原画，不写入形态或收藏。
+final spindaPatternProvider = StateProvider<SpindaPattern?>((ref) => null);
 
 /// 形态级详情：种族值 / 特性按形态惰性取回；属性、立绘与身高体重直接
 /// 取自 [FormSummary]（C2 起它携带这三样）。

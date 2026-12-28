@@ -140,7 +140,7 @@ abstract class PokedexRepository {
 abstract class FavoritesRepository {
   Stream<List<int>> watchFavoriteSpeciesIds();
   Future<void> toggleFavorite(int speciesId);
-  Stream<List<int>> watchRecentSpeciesIds();
+  Stream<List<int>> watchRecentSpeciesIds();                       // 按最后浏览时间降序，最新在前
   Future<void> addRecent(int speciesId);                            // 上限 30，去重取最新
 }
 ```

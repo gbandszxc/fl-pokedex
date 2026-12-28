@@ -4,6 +4,7 @@ abstract class FavoritesRepository {
 
   Future<void> toggleFavorite(int speciesId);
 
+  /// 按最后一次浏览时间从新到旧返回去重后的 speciesId。
   Stream<List<int>> watchRecentSpeciesIds();
 
   /// 上限 30，去重取最新。
