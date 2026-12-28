@@ -381,7 +381,7 @@ class FakeFavoritesRepository implements FavoritesRepository {
   Future<void> addRecent(int speciesId) async {
     recents
       ..remove(speciesId)
-      ..add(speciesId);
+      ..insert(0, speciesId);
     if (!_recentChanges.isClosed) {
       _recentChanges.add(List<int>.of(recents));
     }

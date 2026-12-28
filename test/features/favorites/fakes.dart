@@ -172,7 +172,7 @@ class FakeFavoritesRepository implements FavoritesRepository {
 
   final List<int> _favorites = [];
 
-  /// 最近浏览（最新在尾部，语义与仓储一致）。
+  /// 最近浏览，按最后一次浏览时间从新到旧排列。
   final List<int> recents = [];
 
   final _favoriteChanges = StreamController<List<int>>.broadcast();
@@ -216,7 +216,7 @@ class FakeFavoritesRepository implements FavoritesRepository {
   Future<void> addRecent(int speciesId) async {
     recents
       ..remove(speciesId)
-      ..add(speciesId);
+      ..insert(0, speciesId);
     if (!_recentChanges.isClosed) {
       _recentChanges.add(List<int>.of(recents));
     }

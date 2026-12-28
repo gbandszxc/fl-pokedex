@@ -19,6 +19,9 @@ import 'evolution_section_placeholder.dart';
 import 'moves_section_placeholder.dart';
 import 'providers.dart';
 import 'speak_button.dart';
+import 'spinda_artwork.dart';
+import 'spinda_generator.dart';
+import 'spinda_pattern.dart';
 import 'type_matchups_section.dart';
 
 /// 详情页立绘容器高（design-ui.md §3：expanded≈320；compact/medium 折叠
@@ -477,8 +480,9 @@ class _DetailScaffold extends ConsumerWidget {
         onApplyFilter: onApplyFilter,
       );
       // 图文按钮独立测高，切换形态或显示外观提示时不挤压立绘。
-      final hasChoices =
-          detail.forms.length > 1 || selectedForm.appearances.isNotEmpty;
+      final hasChoices = detail.forms.length > 1 ||
+          selectedForm.appearances.isNotEmpty ||
+          _spindaAsset(selectedForm) != null;
       // compact / medium：头部收进折叠式 SliverAppBar（滚动收起），
       // pinned TabBar + TabBarView 始终保有视口剩余空间。
       final minHeight = hasChoices
@@ -910,18 +914,16 @@ class _HeaderHorizontal extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    final (artworkPath, types) = _headerAppearance(ref, detail, selectedForm);
+    final (artwork, types) = _headerAppearance(
+      ref,
+      detail,
+      selectedForm,
+      height: _kArtworkHeightTwoColumn,
+    );
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        SizedBox(
-          width: _kArtworkWidthTwoColumn,
-          child: _Artwork(
-            key: ValueKey(artworkPath),
-            path: artworkPath,
-            height: _kArtworkHeightTwoColumn,
-          ),
-        ),
+        SizedBox(width: _kArtworkWidthTwoColumn, child: artwork),
         const SizedBox(width: AppSpacing.xl),
         Expanded(
           child: Column(
@@ -963,17 +965,31 @@ class _HeaderHorizontal extends ConsumerWidget {
   }
 }
 
+String? _spindaAsset(FormSummary form) =>
+    form.speciesId == SpindaPattern.speciesId ? form.artworkAsset : null;
+
 /// 两种头部布局共用同一份展示数据，资料和种族值仍使用原始 FormSummary。
-(String?, List<String>) _headerAppearance(
+(Widget, List<String>) _headerAppearance(
   WidgetRef ref,
   PokemonDetailData detail,
-  FormSummary form,
-) {
+  FormSummary form, {
+  required double? height,
+}) {
   final appearance = ref.watch(selectedAppearanceProvider(form));
   final path = appearance?.artworkAsset ??
       form.artworkAsset ??
       detail.forms.firstWhereOrNull((f) => f.isDefault)?.artworkAsset;
-  return (path, _effectiveTypeIds(form, appearance?.typeId));
+  final pattern = _spindaAsset(form) != null
+      ? ref.watch(spindaPatternProvider)
+      : null;
+  final artwork = pattern != null && path != null
+      ? SizedBox(
+          width: double.infinity,
+          height: height,
+          child: SpindaArtwork(asset: path, pattern: pattern),
+        )
+      : _Artwork(key: ValueKey(path), path: path, height: height);
+  return (artwork, _effectiveTypeIds(form, appearance?.typeId));
 }
 
 List<String> _effectiveTypeIds(FormSummary form, String? appearanceTypeId) =>
@@ -1241,10 +1257,10 @@ class _Header extends ConsumerWidget {
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
-    final (artworkPath, types) = _headerAppearance(ref, detail, selectedForm);
-    final artwork = _Artwork(
-      key: ValueKey(artworkPath),
-      path: artworkPath,
+    final (artwork, types) = _headerAppearance(
+      ref,
+      detail,
+      selectedForm,
       height: artworkHeight,
     );
 
@@ -1394,6 +1410,8 @@ class _FormChips extends ConsumerWidget {
         if (detail.forms.length > 1) _formRow(ref),
         if (selectedForm.appearances.isNotEmpty)
           AppearanceSelector(form: selectedForm),
+        if (_spindaAsset(selectedForm) case final asset?)
+          SpindaGeneratorButton(asset: asset),
       ],
     );
   }
